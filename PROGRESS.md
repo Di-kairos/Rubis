@@ -6,7 +6,7 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.8 (39)"
-head: "d98532a"
+head: "c883fd7"
 tests: "298 passed in 5 packages (DesignSystem 9, Core 75, MusicLibrary 109, Playback 61, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 24
 last_reviewed: 2026-10-05
@@ -57,7 +57,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`d98532a`](https://github.com/Di-kairos/Rubis/commit/d98532a) —
+Текущий HEAD: [`c883fd7`](https://github.com/Di-kairos/Rubis/commit/c883fd7) —
+`fix(playback): re-arm from the new position and track hog ownership across awaits` (2026-11-29, MacBook; аудит Codex S25 №7–8; PlaybackEngine 64/64, audio-verify 24/24; в релиз — следующий). Перед ним [`d98532a`](https://github.com/Di-kairos/Rubis/commit/d98532a) —
 `fix(library): keep tracks and albums safe from bad sheets and folder merges` (2026-11-29, MacBook; аудит Codex S25 №1–3: битый CUE, сегмент в 4b, FolderAlbums новой строкой; MusicLibrary 112/112; в релиз — следующий). Перед ним [`5e1a41c`](https://github.com/Di-kairos/Rubis/commit/5e1a41c) —
 `chore(release): version 0.11.8 (39)`. Выпущена **0.11.8** (build 39)
 2026-11-29 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
