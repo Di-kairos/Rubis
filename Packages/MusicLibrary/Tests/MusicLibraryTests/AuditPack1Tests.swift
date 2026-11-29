@@ -208,10 +208,14 @@ struct AuditPack1Tests {
                     codec: "flac", sampleRate: 44100)
             }
         ).compactMap(\.id)
-        #expect(try repo.setUnavailable(true, ids: [ids[0], ids[2]]) == 2)
+        #expect(try repo.setUnavailable(true, ids: [ids[0], ids[2]], inSource: source.id) == 2)
         #expect(try repo.unavailableCount() == 2)
-        #expect(try repo.setUnavailable(false, ids: [ids[0]]) == 1)
+        #expect(try repo.setUnavailable(false, ids: [ids[0]], inSource: source.id) == 1)
         #expect(try repo.unavailableCount() == 1)
-        #expect(try repo.setUnavailable(true, ids: []) == 0)
+        #expect(try repo.setUnavailable(true, ids: [], inSource: source.id) == 0)
+        // Аудит Codex S25: id чужого источника (переиспользованный SQLite после
+        // замены сервера) старый Sync не гасит.
+        #expect(try repo.setUnavailable(true, ids: [ids[1]], inSource: "replaced-server") == 0)
+        #expect(try repo.unavailableCount() == 1)
     }
 }

@@ -148,15 +148,20 @@ public struct TrackRepository: Sendable {
     /// у него треки, а не удаляет: удаление каскадом вычищало бы плейлисты,
     /// и неполный ответ сервера превращался бы в потерю данных.
     @discardableResult
-    public func setUnavailable(_ flag: Bool, ids: [Int64]) throws -> Int {
+    /// Только строки `sourceId`: Sync, переживший замену сервера, держит id,
+    /// которые SQLite уже мог отдать трекам нового источника (аудит Codex S25).
+    public func setUnavailable(_ flag: Bool, ids: [Int64], inSource sourceId: String) throws -> Int {
         guard !ids.isEmpty else { return 0 }
         return try db.writer.write { database in
             let marks = ids.map { _ in "?" }.joined(separator: ",")
             try database.execute(
-                sql:
-                    "UPDATE track SET unavailable = ? WHERE id IN (\(marks)) AND unavailable IS NOT ?",
+                sql: """
+                    UPDATE track SET unavailable = ?
+                    WHERE id IN (\(marks)) AND source_id = ? AND unavailable IS NOT ?
+                    """,
                 arguments: StatementArguments(
-                    [flag.databaseValue] + ids.map(\.databaseValue) + [flag.databaseValue]))
+                    [flag.databaseValue] + ids.map(\.databaseValue)
+                        + [sourceId.databaseValue, flag.databaseValue]))
             return database.changesCount
         }
     }

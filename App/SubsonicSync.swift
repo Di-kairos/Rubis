@@ -126,11 +126,11 @@ actor SubsonicSync {
         // каталога) — необратимо. Погашенное вернётся следующим обходом,
         // который его снова увидит. Пустой ответ — вовсе не повод трогать
         // библиотеку: так выглядит и сломанный сервер.
-        try trackRepo.setUnavailable(false, ids: reappeared)
+        try trackRepo.setUnavailable(false, ids: reappeared, inSource: sourceId)
         var removed = 0
         if !albums.isEmpty {
             let gone = known.filter { !seen.contains($0.key) }.map(\.value)
-            removed = try trackRepo.setUnavailable(true, ids: gone)
+            removed = try trackRepo.setUnavailable(true, ids: gone, inSource: sourceId)
         }
         return .finished(tracks: inserted, removed: removed)
     }
