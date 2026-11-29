@@ -89,6 +89,36 @@ struct FolderAlbumsTests {
         #expect(left.first?.isCompilation == false)
     }
 
+    /// Аудит Codex S25 №2: кусок сборника оказался тем же альбомом, что и
+    /// самостоятельный релиз артиста из другой папки, — и тот становился
+    /// сборником вместе с чужими треками.
+    @Test func anArtistsOwnAlbumElsewhereStaysTheirs() throws {
+        let (db, source) = try fixture([])
+        // Свой альбом заведён первым — самый ранний, им и становился сборник.
+        try add(
+            ["Miles Davis"], folder: "Miles Davis/Greatest Hits", title: "Greatest Hits",
+            to: db, source: source)
+        try add(
+            ["Miles Davis", "Nina Simone"], folder: "Various/Greatest Hits", title: "Greatest Hits",
+            to: db, source: source)
+
+        try db.writer.write { try FolderAlbums.run($0, sourceID: source.id) }
+
+        let own = try db.reader.read { database in
+            try Album.filter(Column("album_artist") == "Miles Davis")
+                .filter(Column("title") == "Greatest Hits").fetchOne(database)
+        }
+        let ownID = try #require(own?.id)
+        #expect(own?.isCompilation == false)
+        let ownPaths = try db.reader.read { database in
+            try String.fetchAll(
+                database, sql: "SELECT relative_path FROM track WHERE album_id = ?",
+                arguments: [ownID])
+        }
+        #expect(ownPaths.allSatisfy { $0.hasPrefix("Miles Davis/") })
+        #expect(try albums(db).filter(\.isCompilation).count == 1)
+    }
+
     @Test func sameTitleInDifferentFoldersStaysApart() throws {
         let (db, source) = try fixture(["Miles Davis"], folder: "Miles Davis/Greatest Hits")
         try add(["Nina Simone"], folder: "Nina Simone/Greatest Hits", to: db, source: source)

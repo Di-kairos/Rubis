@@ -471,8 +471,12 @@ public actor LibraryScanner {
         //     забираем строку себе: id, плейлисты и история переживают переезд,
         //     призрак в прежнем источнике не остаётся. Только при совпадении
         //     отпечатка: сирота без него остаётся сиротой (F03).
+        //     Сегменты CUE делят подпись файла на всех (как в шаге 4): ни
+        //     сирота-сегмент, ни порезанный листом новичок по ней не узнаются,
+        //     иначе целый файл забрал бы id одной дорожки (аудит Codex S25).
         let arrivalIndices = toRead.indices.filter {
             toRead[$0].existingID == nil && onDisk[toRead[$0].relative] != nil
+                && cues[toRead[$0].relative]?.isSegmented != true
         }
         if !arrivalIndices.isEmpty {
             let orphans: [KnownTrack] = try await db.reader.read { database in
@@ -482,7 +486,7 @@ public actor LibraryScanner {
                         SELECT id, relative_path, title, album_id, file_size, modified_at, unavailable,
                                content_hash
                         FROM track WHERE unavailable = 1 AND source_id <> ?
-                          AND content_hash IS NOT NULL
+                          AND content_hash IS NOT NULL AND cue_start IS NULL
                         """,
                     arguments: [source.id])
             }
@@ -715,6 +719,16 @@ public actor LibraryScanner {
                     // описывают весь диск, а названия дорожек есть только в CUE.
                     let cue = cues[relative]
                     let meta = item.meta
+                    // Лист, ни одна дорожка которого не попадает в файл, —
+                    // от другого рипа или битый. Строки файла остаются как
+                    // были: иначе уборка ниже удалила бы их вместе с местами
+                    // в плейлистах (аудит Codex S25). Новый файл с таким листом
+                    // ждёт исправленного листа.
+                    if let cue, cue.isSegmented, meta.duration > 0,
+                        !cue.tracks.contains(where: { $0.start < meta.duration })
+                    {
+                        continue
+                    }
                     // Лист «дорожка в файл»: резать нечего, но название и
                     // исполнитель дорожки есть только в нём.
                     let cueTrack = cue?.isSegmented == false ? cue?.tracks.first : nil

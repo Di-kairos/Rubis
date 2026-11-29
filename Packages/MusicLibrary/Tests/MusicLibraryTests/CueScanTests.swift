@@ -219,6 +219,71 @@ struct CueScanTests {
         #expect(tracks.map(\.title) == ["One", "Two"])
     }
 
+    /// Аудит Codex S25 №1: лист, все дорожки которого начинаются за концом
+    /// файла, удалял трек вместе с местом в плейлисте.
+    @Test(.enabled(if: fixturesAvailable)) func aSheetBeyondTheFileKeepsTheTrack() async throws {
+        let root = try makeRip(sheet: "")
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.removeItem(at: root.appendingPathComponent("Album/disc.cue"))
+        let db = try AppDatabase.inMemory()
+        let source = try source(at: root, db: db)
+        let scanner = try makeScanner(db)
+        _ = try await scanner.scan(source: source)
+        let id = try #require(try await tracks(db).first?.id)
+        let playlists = PlaylistRepository(db: db)
+        let list = try playlists.create(name: "Keep")
+        let listID = try #require(list.id)
+        try playlists.append([id], to: listID)
+        let albumsBefore = try await db.reader.read { try Album.fetchCount($0) }
+
+        try """
+        FILE "disc.flac" WAVE
+          TRACK 01 AUDIO
+            INDEX 01 02:00:00
+          TRACK 02 AUDIO
+            INDEX 01 03:00:00
+        """.write(
+            to: root.appendingPathComponent("Album/disc.cue"), atomically: true, encoding: .utf8)
+        _ = try await scanner.scan(source: source)
+
+        #expect(try await tracks(db).map(\.id) == [id])
+        #expect(try playlists.trackIds(in: listID) == [id])
+        #expect(try await db.reader.read { try Album.fetchCount($0) } == albumsBefore)
+    }
+
+    /// Аудит Codex S25 №3: рип переехал в другой источник без листа — целый
+    /// файл забирал id одной из дорожек, и плейлист играл весь диск.
+    @Test(.enabled(if: fixturesAvailable)) func aSegmentDoesNotBecomeAWholeFileElsewhere()
+        async throws
+    {
+        let rootA = try makeRip()
+        let rootB = try makeRip(sheet: "")
+        defer {
+            try? FileManager.default.removeItem(at: rootA)
+            try? FileManager.default.removeItem(at: rootB)
+        }
+        let db = try AppDatabase.inMemory()
+        let scanner = try makeScanner(db)
+        let sourceA = try source(at: rootA, db: db)
+        _ = try await scanner.scan(source: sourceA)
+        let segments = try await tracks(db).compactMap(\.id)
+        #expect(segments.count == 3)
+
+        // Тот же файл (те же size и mtime) уезжает в B, лист остаётся позади.
+        let fileB = rootB.appendingPathComponent("Album/disc.flac")
+        try FileManager.default.removeItem(at: fileB)
+        try FileManager.default.removeItem(at: rootB.appendingPathComponent("Album/disc.cue"))
+        try FileManager.default.moveItem(
+            at: rootA.appendingPathComponent("Album/disc.flac"), to: fileB)
+        _ = try await scanner.scan(source: sourceA)
+        let sourceB = try source(at: rootB, db: db)
+        _ = try await scanner.scan(source: sourceB)
+
+        let whole = try #require(try await tracks(db).first { $0.sourceId == sourceB.id })
+        #expect(whole.cueStart == nil)
+        #expect(!segments.contains(try #require(whole.id)))
+    }
+
     /// Рип «дорожка в файл» без единого тега: имена в листе — от исходных
     /// .wav, на диске .flac. Кроме листа, метаданных нет вообще.
     private func makeSplitRip(names: [String]) throws -> URL {

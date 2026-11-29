@@ -12,7 +12,7 @@ enum FolderAlbums {
     /// Треки источника из одной папки с одним названием альбома, разошедшиеся
     /// по нескольким альбомам, переезжают в один. Цель — уже имеющийся
     /// сборник; иначе альбом, где больше половины треков (гость в «feat.»
-    /// возвращается к хозяину); иначе самый ранний, ставший «Various Artists».
+    /// возвращается к хозяину); иначе новый альбом «Various Artists».
     /// Опустевшие альбомы удаляются.
     /// ponytail: сплит, где у одного названия в одной папке разные ALBUMARTIST
     /// стоят намеренно, тоже сольётся — откуда взят альбомный артист, база не
@@ -45,16 +45,22 @@ enum FolderAlbums {
             } else if let major = counts.first(where: { $0.value * 2 > members.count })?.key {
                 target = major
             } else {
-                target = earliest
-                let various = try LibraryScanner.resolveArtist(
+                // Новая строка, а не переписанный кусок: кусок может быть
+                // самостоятельным альбомом артиста из другой папки (тот же
+                // ключ «артист + название»), и он стал бы сборником вместе с
+                // чужими треками (аудит Codex S25).
+                guard var compilation = try Album.fetchOne(database, key: earliest) else {
+                    continue
+                }
+                compilation.id = nil
+                compilation.artistId = try LibraryScanner.resolveArtist(
                     name: "Various Artists", cache: &cache, database: database)
-                try database.execute(
-                    sql: """
-                        UPDATE album SET artist_id = ?, album_artist = 'Various Artists',
-                                         is_compilation = 1
-                        WHERE id = ?
-                        """,
-                    arguments: [various, target])
+                compilation.albumArtist = "Various Artists"
+                compilation.isCompilation = true
+                compilation.coverHash = nil
+                try compilation.insert(database)
+                guard let id = compilation.id else { continue }
+                target = id
             }
             let others = albumIDs.subtracting([target])
             let marks = others.map { _ in "?" }.joined(separator: ",")
