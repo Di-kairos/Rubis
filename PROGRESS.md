@@ -5,13 +5,14 @@ ecosystem: standalone
 repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
-hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.6 (37)"
-head: "d76dea9"
+hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.7 (38)"
+head: "1f70200"
 tests: "295 passed in 5 packages (DesignSystem 9, Core 75, MusicLibrary 106, Playback 61, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 24
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Релиз 0.11.7 (38) опубликован 2026-11-29 (MacBook) из 1f70200: RUBIS_RELEASE=1 make-dmg (тесты пакетов зелёные), нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 c9d9f16e…, 12874036 байт, appcast 0884a22 (item 38) сверен по живой ссылке. В нём: пробел после запуска при пустом поиске (d76dea9), фокус поиска кликом по отступам и иконке (bfc3089, реальный клик мышью на Debug-стенде). Не проверено: живое автообновление 0.11.6 → 0.11.7 и пробел с клавиатуры на релизной сборке"
   - "Релиз 0.11.6 (37) опубликован 2026-11-23 (MacBook) из 95124f0: пакеты 295/295, EscapementTests 20/20, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 a3c316d7…, 12869311 байт, appcast 4f99cb5 (item 37) сверен по живой ссылке. В нём: двойной клик по системному порогу (52dc620), отключённый ЦАП «not connected» (c68e003). Живое автообновление 0.11.5 → 0.11.6 пройдено (лог Sparkle, стоит 37). Живьём не проверены: строка «not connected» в окне Settings, двойной клик на полке альбомов и в поиске"
   - "Двойной клик в очереди Now Playing, на полке альбомов и в поиске срабатывал не с первого раза: onTapGesture(count: 2) ждёт меньше системного порога 0.5 с. 52dc620: счёт кликов по NSEvent.clickCount. Живой A/B на Debug-стенде 2026-11-23 (0.11.5 — нет при ~0.48 с; фикс — да при 0.40 с). В релиз 0.11.6"
   - "«Треки не играют» 2026-11-23: выбран отключённый FiiO QX13 → deviceUnavailable, так задумано (не регрессия). c68e003: Settings › Output device показывает его как «FIIO QX13 — not connected» вместо пустого поля. EscapementTests 20/20; на живом окне не проверено, в релиз 0.11.6"
@@ -54,11 +55,19 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`d76dea9`](https://github.com/Di-kairos/Rubis/commit/d76dea9) —
+Текущий HEAD: [`1f70200`](https://github.com/Di-kairos/Rubis/commit/1f70200) —
+`chore(release): version 0.11.7 (38)`. Выпущена **0.11.7** (build 38)
+2026-11-29 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
+`accepted / Notarized Developer ID`, sha256 `c9d9f16e…`, appcast
+[`0884a22`](https://github.com/Di-kairos/rubis-releases/commit/0884a22) сверен по
+живой ссылке. Перед ним [`bfc3089`](https://github.com/Di-kairos/Rubis/commit/bfc3089) —
+`fix(design): focus the search field on a click anywhere inside its frame`
+(2026-11-29, MacBook; DesignSystem 9/9, реальный клик по отступу и иконке на
+Debug-стенде). Перед ним [`d76dea9`](https://github.com/Di-kairos/Rubis/commit/d76dea9) —
 `fix(app): keep Space playing while the search field is empty` (2026-11-29,
 MacBook; найдено живым прогоном чек-листа на 0.11.6: при запуске поле поиска в
 фокусе и Play/Pause выключен; EscapementTests 24/24, проверено на Debug-стенде;
-в релиз — следующий). Перед ним [`95124f0`](https://github.com/Di-kairos/Rubis/commit/95124f0) —
+в релиз 0.11.7). Перед ним [`95124f0`](https://github.com/Di-kairos/Rubis/commit/95124f0) —
 `chore(release): version 0.11.6 (37)`. Выпущена **0.11.6** (build 37)
 2026-11-23 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
 `accepted / Notarized Developer ID`, sha256 `a3c316d7…`, appcast
