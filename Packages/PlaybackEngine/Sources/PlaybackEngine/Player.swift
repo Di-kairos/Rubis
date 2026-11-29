@@ -60,6 +60,12 @@ public actor Player {
     /// Устройство, у которого держим hog, — чтобы отпустить ровно его, в том
     /// числе когда exclusive выключили, не меняя выход.
     private var hoggedDeviceID: UInt32?
+    /// Последнее намерение по hog: какое устройство захватываем, или `nil` —
+    /// отпускаем. Захват и отпуск ждут HAL вне актора; вернувшись, каждый
+    /// сверяется с этим намерением, а не с тем, что видел до ожидания, —
+    /// иначе Stop посреди захвата оставлял ЦАП занятым, а старый отпуск
+    /// снимал hog новой команды (аудит Codex S25).
+    private var hogIntent: (epoch: UInt64, device: UInt32?) = (0, nil)
 
     /// Поколение транспортной команды: растёт на каждом старте и стопе.
     /// Команда, пережившая `await`, сверяет своё поколение и молча выходит,
@@ -443,10 +449,9 @@ public actor Player {
                 exclusive = true
             } else {
                 let wasDefault = (try? await devices.defaultOutputDevice())?.id == device.id
-                exclusive = await devices.startHogging(deviceID: device.id)
+                exclusive = await acquireHog(device.id)
                 if exclusive, wasDefault { await settleAfterHog(device.id, generation: mine) }
             }
-            hoggedDeviceID = exclusive ? device.id : nil
             if exclusive {
                 // Результат — в снимок: «микшер снят» пишется только когда HAL
                 // это подтвердил, а не потому что hog получен.
@@ -455,8 +460,9 @@ public actor Player {
         } else if let hogged = hoggedDeviceID {
             // Exclusive выключили, выход тот же: hog отпускается, а не висит до
             // смены устройства.
-            await devices.stopHogging(deviceID: hogged)
             hoggedDeviceID = nil
+            let epoch = claimHog(nil)
+            await releaseHog(hogged, epoch: epoch)
         }
         try checkCurrent(mine)
 
@@ -673,6 +679,10 @@ public actor Player {
                 // Стык уже слышен: это состоявшийся переход, а не правка будущего.
                 armed = nil
                 advance(to: previous.decoder, status: previous.status, source: previous.source)
+                // Позиция сдвинулась: следующий считается от неё, иначе
+                // заряжался бы снова тот же трек (аудит Codex S25).
+                await armGapless()
+                return
             } else if let nextSource, nextSource == previous.source {
                 // Следующим остаётся то же вхождение — заряд верен, движок не трогаем.
                 return
@@ -784,10 +794,43 @@ public actor Player {
         let hogged = hoggedDeviceID
         hoggedDeviceID = nil
         currentDeviceID = nil
+        // Намерение — тоже до ожиданий: захват, ещё висящий в HAL, увидит его
+        // и отдаст ЦАП сам.
+        let epoch = claimHog(nil)
         await devices.stopObservingDeviceDeath()
         if let hogged {
-            await devices.stopHogging(deviceID: hogged)
+            await releaseHog(hogged, epoch: epoch)
         }
+    }
+
+    private func claimHog(_ device: UInt32?) -> UInt64 {
+        hogIntent = (hogIntent.epoch &+ 1, device)
+        return hogIntent.epoch
+    }
+
+    /// Захват с учётом обогнавших команд. `true` — hog наш и записан.
+    private func acquireHog(_ id: UInt32) async -> Bool {
+        let epoch = claimHog(id)
+        let acquired = await devices.startHogging(deviceID: id)
+        if hogIntent.device == id {
+            // Намерение то же (наше или более новой команды на этот ЦАП):
+            // hog записывается сразу, до любых ожиданий, — Stop его найдёт.
+            if acquired {
+                hoggedDeviceID = id
+            } else if hogIntent.epoch == epoch {
+                hoggedDeviceID = nil
+            }
+            return acquired && hogIntent.epoch == epoch
+        }
+        // Обогнали отпуском или другим выходом: захват никому не нужен.
+        if acquired { await devices.stopHogging(deviceID: id) }
+        return false
+    }
+
+    /// Отпуск, который не снимает hog, взятый на этот ЦАП более новой командой.
+    private func releaseHog(_ id: UInt32, epoch: UInt64) async {
+        guard hogIntent.epoch == epoch || hogIntent.device != id else { return }
+        await devices.stopHogging(deviceID: id)
     }
 
     // MARK: - Delegate events

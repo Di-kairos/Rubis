@@ -161,6 +161,22 @@ struct GaplessSeamTests {
         #expect(engine.queueIsEmpty == false, "после сброса заряжен новый следующий")
     }
 
+    /// Аудит Codex S25 №8: стык A→B уже слышен, callback в пути, и правка
+    /// очереди признаёт переход — но следующим заряжался снова B (A→B→B→X).
+    @Test func acceptedSeamArmsTheTrackAfterItNotItselfAgain() async throws {
+        let (player, engine, items) = try rig()
+        await player.play(items: items, startAt: 0)
+        engine.promoteQueuedToPlaying()
+
+        await player.enqueue(items: [items[0]])
+        #expect(await player.state.trackTitle == "B")
+
+        engine.promoteQueuedToPlaying()
+        await player.rearmGapless()
+        #expect(await player.state.trackTitle == "X", "после B идёт X, а не повтор B")
+        #expect(await player.currentIndex() == 2)
+    }
+
     /// Правка очереди на паузе звук не включает.
     @Test func editingTheQueueWhilePausedKeepsItPaused() async throws {
         let (player, engine, items) = try rig()
