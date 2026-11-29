@@ -19,6 +19,7 @@ public struct DSSearchField: View {
                 .font(.system(size: 12))
                 .foregroundStyle(DS.Color.textTertiary)
                 .accessibilityHidden(true)
+                .allowsHitTesting(false)
             TextField(placeholder, text: $text)
                 .textFieldStyle(.plain)
                 .font(DS.Font.body)
@@ -27,7 +28,9 @@ public struct DSSearchField: View {
         }
         .padding(.horizontal, DS.Space.sm)
         .frame(height: 28)
-        .background(DS.Color.bgRaised)
+        // The text field is shorter than the 28 pt frame: a click on the
+        // padding, the gap or the icon lands here and must still focus it.
+        .background { DS.Color.bgRaised.onTapGesture { focused = true } }
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.small))
         .overlay(
             RoundedRectangle(cornerRadius: DS.Radius.small)
