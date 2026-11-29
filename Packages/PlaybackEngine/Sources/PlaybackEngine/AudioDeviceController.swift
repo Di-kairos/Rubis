@@ -82,6 +82,33 @@ public actor AudioDeviceController {
         return changed
     }
 
+    /// Применённый физический формат выхода.
+    public struct OutputPrecision: Sendable, Equatable {
+        public let bits: Int
+        public let isFloat: Bool
+
+        public init(bits: Int, isFloat: Bool) {
+            self.bits = bits
+            self.isFloat = isFloat
+        }
+
+        /// Сколько бит целого сэмпла формат проносит точно: Float32 — 24.
+        var integerCapacity: Int { isFloat ? min(bits, 32) - 8 : bits }
+    }
+
+    /// Самый узкий из применённых форматов выходных потоков; `nil` — HAL не
+    /// ответил, и bit-perfect тогда не заявляется.
+    public func outputPrecision(deviceID: UInt32) throws -> OutputPrecision? {
+        try requireDevice(deviceID).streams(inScope: .output)
+            .map { stream in
+                let format = try stream.physicalFormat
+                return OutputPrecision(
+                    bits: Int(format.mBitsPerChannel),
+                    isFloat: format.mFormatFlags & kAudioFormatFlagIsFloat != 0)
+            }
+            .min { $0.integerCapacity < $1.integerCapacity }
+    }
+
     /// Линейный PCM на `rate` с тем же числом каналов: целое прежде float,
     /// затем больше бит. Целое — потому что ЦАП ждёт сэмплы как есть.
     static func deepestFormat(

@@ -9,7 +9,7 @@ struct OutputStatusTests {
         ratePolicy: "nearestFamilyMultiple", isBitPerfect: true)
 
     @Test func gaplessSeamSwapsTheSourceAndKeepsTheDevice() {
-        let next = status.withSource(sampleRate: 44100, bitDepth: 24, channels: 2)
+        let next = status.withSource(sampleRate: 44100, bitDepth: 24, channels: 2, bitPerfect: true)
         #expect(next.sourceBitDepth == 24)
         #expect(next.deviceUID == "uid")
         #expect(next.mixingDisabled == true)
@@ -17,12 +17,12 @@ struct OutputStatusTests {
     }
 
     @Test func unknownBitDepthStaysUnknown() {
-        let next = status.withSource(sampleRate: 44100, bitDepth: nil, channels: 2)
+        let next = status.withSource(sampleRate: 44100, bitDepth: nil, channels: 2, bitPerfect: true)
         #expect(next.sourceBitDepth == nil)
     }
 
     @Test func aDifferentRealRateIsNeverBitPerfect() {
-        let next = status.withSource(sampleRate: 48000, bitDepth: 16, channels: 2)
+        let next = status.withSource(sampleRate: 48000, bitDepth: 16, channels: 2, bitPerfect: true)
         #expect(!next.isBitPerfect)
     }
 }

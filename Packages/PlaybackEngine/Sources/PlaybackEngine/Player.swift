@@ -93,6 +93,11 @@ public actor Player {
     private var renderedOut: ObjectIdentifier?
     /// Set by prepareDevice when the current track goes out as DoP packets.
     private var currentUsesDoP = false
+    /// Тракт без потерь сам по себе: hog, точная частота, движок на выходе.
+    /// Донесёт ли он биты конкретного файла — решает ещё `outputPrecision`.
+    private var pathIsExact = false
+    /// Применённый физический формат выхода (после `selectDeepestFormat`).
+    private var outputPrecision: AudioDeviceController.OutputPrecision?
     /// Позиция из прошлого запуска: применяется к первому же старту и гасится.
     private var pendingSeek: TimeInterval?
 
@@ -492,6 +497,10 @@ public actor Player {
         }
         try checkCurrent(mine)
         let rateApplied = applied == plan.target
+        outputPrecision = try? await devices.outputPrecision(deviceID: device.id)
+        try checkCurrent(mine)
+        // Бейдж про выход верен, только если движок на нём и стоит.
+        pathIsExact = exclusive && plan.exact && rateApplied && engine.outputDeviceID == device.id
 
         outputStatus = OutputStatus(
             deviceName: device.name,
@@ -504,9 +513,7 @@ public actor Player {
             mixingDisabled: mixingDisabled,
             dsdPath: plan.isDSD ? (plan.usesDoP ? .dop : .pcmConversion) : nil,
             ratePolicy: config.rateFallback.rawValue,
-            // Бейдж про выход верен, только если движок на нём и стоит.
-            isBitPerfect: exclusive && plan.exact && rateApplied
-                && engine.outputDeviceID == device.id)
+            isBitPerfect: pathIsExact && carries(source.precision))
     }
 
     /// Hog системного default-выхода: CoreAudio через ~50 мс уводит default
@@ -613,9 +620,10 @@ public actor Player {
             let rate = format.sampleRate > 0 ? format.sampleRate : Double(item.track.sampleRate)
             return .dsd(
                 item.url,
+                // DoP несёт 24-битные слова — их и должен донести выход.
                 AudioProbe.Format(
-                    sampleRate: rate, bitDepth: 1, channels: Int(format.channelCount), isDSD: true
-                ))
+                    sampleRate: rate, bitDepth: 1, channels: Int(format.channelCount), isDSD: true,
+                    precision: .integer(24)))
         }
         // Дорожка внутри общего файла (рип с CUE, D-013). Регион считает
         // SFBAudioEngine — декодер сам сообщает конец на границе сегмента,
@@ -634,7 +642,8 @@ public actor Player {
             decoder,
             AudioProbe.Format(
                 sampleRate: format.sampleRate, bitDepth: AudioProbe.bitDepth(of: decoder),
-                channels: Int(format.channelCount), isDSD: false))
+                channels: Int(format.channelCount), isDSD: false,
+                precision: AudioProbe.precision(of: decoder)))
     }
 
     /// Достраивает цепочку по плану: plain PCM, DoP passthrough, or DSD→PCM.
@@ -717,7 +726,8 @@ public actor Player {
                 ObjectIdentifier(proxy as AnyObject), generation,
                 status.withSource(
                     sampleRate: probe.sampleRate, bitDepth: probe.bitDepth,
-                    channels: probe.channels),
+                    channels: probe.channels,
+                    bitPerfect: pathIsExact && carries(probe.precision)),
                 sourceIndices.indices.contains(nextIndex) ? sourceIndices[nextIndex] : nextIndex,
                 proxy
             )
@@ -801,6 +811,12 @@ public actor Player {
         if let hogged {
             await releaseHog(hogged, epoch: epoch)
         }
+    }
+
+    /// Дойдут ли сэмплы источника до ЦАП без изменения битов. Сомнение — нет.
+    private func carries(_ precision: AudioProbe.SamplePrecision?) -> Bool {
+        guard let precision, let outputPrecision else { return false }
+        return precision.survives(outputPrecision)
     }
 
     private func claimHog(_ device: UInt32?) -> UInt64 {

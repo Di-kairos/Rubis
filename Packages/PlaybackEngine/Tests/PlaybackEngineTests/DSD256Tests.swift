@@ -146,6 +146,9 @@ private final class DoPDevices: AudioDevicesProviding {
         deepenedRates.withLock { $0.append(rate) }
         return true
     }
+    func outputPrecision(deviceID: UInt32) async throws -> AudioDeviceController.OutputPrecision? {
+        .init(bits: 24, isFloat: false)
+    }
     func hasVolumeControl(deviceID: UInt32) async -> Bool { false }
     func volumeScalar(deviceID: UInt32) async -> Float? { nil }
     func setVolumeScalar(deviceID: UInt32, value: Float) async throws {}

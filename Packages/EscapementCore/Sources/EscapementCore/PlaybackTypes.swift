@@ -104,13 +104,16 @@ public struct OutputStatus: Sendable, Equatable {
     }
 
     /// Тот же тракт с другим источником — переход gapless меняет файл, но не
-    /// устройство. Bit-perfect пересчитывается: точность частоты у нового
-    /// файла та же (склейка идёт только при равной частоте), остальное — тоже.
-    public func withSource(sampleRate: Double, bitDepth: Int?, channels: Int) -> OutputStatus {
+    /// устройство. Bit-perfect считается заново: тракт мог донести биты
+    /// прежнего файла и не донести нового (32-бит целое после 16-бит), поэтому
+    /// его даёт вызывающий, а здесь только сверяется частота.
+    public func withSource(
+        sampleRate: Double, bitDepth: Int?, channels: Int, bitPerfect: Bool
+    ) -> OutputStatus {
         OutputStatus(
             deviceName: deviceName, deviceUID: deviceUID, deviceSampleRate: deviceSampleRate,
             sourceSampleRate: sampleRate, sourceBitDepth: bitDepth, sourceChannels: channels,
             isExclusive: isExclusive, mixingDisabled: mixingDisabled, dsdPath: dsdPath,
-            ratePolicy: ratePolicy, isBitPerfect: isBitPerfect && sampleRate == sourceSampleRate)
+            ratePolicy: ratePolicy, isBitPerfect: bitPerfect && sampleRate == sourceSampleRate)
     }
 }

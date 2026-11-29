@@ -19,6 +19,46 @@ public enum AudioProbe {
         public let bitDepth: Int?
         public let channels: Int
         public let isDSD: Bool
+        /// Сэмплы, которые должны дойти до ЦАП как есть; `nil` — неизвестно.
+        public var precision: SamplePrecision? = nil
+    }
+
+    /// Представление сэмплов источника. Движок (AVAudioEngine) ведёт сигнал
+    /// во Float32, поэтому целые шире 24 бит и Float64 доходят до ЦАП
+    /// округлёнными (аудит Codex S25).
+    public enum SamplePrecision: Sendable, Equatable {
+        case integer(Int)
+        case float(Int)
+
+        /// Пройдут ли сэмплы через Float32 движка и применённый формат выхода
+        /// без изменения битов.
+        public func survives(_ output: AudioDeviceController.OutputPrecision) -> Bool {
+            switch self {
+            case .integer(let bits):
+                // Целое до 24 бит Float32 держит точно; выход — целым не уже
+                // источника или тем же Float32.
+                return bits <= 24 && (output.isFloat ? output.bits >= 32 : output.bits >= bits)
+            case .float(let bits):
+                // Float32 точно доходит только до float-выхода: в целое 24 бит
+                // не влезают, скажем, 2⁻³⁰.
+                return bits <= 32 && output.isFloat && output.bits >= 32
+            }
+        }
+    }
+
+    /// Точность из формата контейнера; кодек без объявленной разрядности
+    /// (MP3, AAC, Opus) судится по тому, что отдаёт его декодер.
+    public static func precision(of decoder: any PCMDecoding) -> SamplePrecision? {
+        let declared = decoder.sourceFormat.streamDescription.pointee
+        let asbd =
+            declared.mBitsPerChannel > 0 ? declared : decoder.processingFormat.streamDescription.pointee
+        let bits = Int(asbd.mBitsPerChannel)
+        guard bits > 0 else { return nil }
+        // Флаги значат «float» только у линейного PCM: у FLAC/ALAC там флаги
+        // кодека (бит 1 — «16-битный источник»), а сжатие без потерь — целое.
+        let isFloat =
+            asbd.mFormatID == kAudioFormatLinearPCM && asbd.mFormatFlags & kAudioFormatFlagIsFloat != 0
+        return isFloat ? .float(bits) : .integer(bits)
     }
 
     /// Бросает `PlaybackError.decodingFailed`, если файл не открывается как
