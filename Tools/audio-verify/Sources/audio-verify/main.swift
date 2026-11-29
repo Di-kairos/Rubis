@@ -65,6 +65,20 @@ final class LoopbackRecorder {
     private let lock = NSLock()
     private var samples: [Float] = []
     private var signalHostTime: UInt64?
+    /// Следующий ожидаемый `mSampleTime` HAL: разрыв значит, что захват
+    /// потерял циклы, и сравнение могло их не заметить (аудит Codex S25).
+    private var expectedSampleTime: Double?
+    private var gaps = 0
+    /// Цикл не влез в заранее выделенный буфер: расти на IO-потоке нельзя.
+    private var overflows = 0
+    private var captured = 0
+
+    /// Разрывы захвата, переполнения и всего захвачено сэмплов.
+    var integrity: (gaps: Int, overflows: Int, captured: Int) {
+        lock.lock()
+        defer { lock.unlock() }
+        return (gaps, overflows, captured)
+    }
 
     /// Host time of the first non-zero captured sample (for `MEASURE=1`).
     var firstSignalHostTime: UInt64? {
@@ -91,43 +105,49 @@ final class LoopbackRecorder {
             guard let self else { return }
             let abl = UnsafeMutableAudioBufferListPointer(
                 UnsafeMutablePointer(mutating: inInputData))
-            var chunk: [[Float]] = []
-            for buffer in abl {
-                guard let data = buffer.mData else { continue }
-                let count = Int(buffer.mDataByteSize) / MemoryLayout<Float>.size
-                let floats = data.bindMemory(to: Float.self, capacity: count)
-                chunk.append(Array(UnsafeBufferPointer(start: floats, count: count)))
+            // Каналы — либо один интерливленный буфер, либо буфер на канал.
+            // Пишем прямо в заранее выделенный `samples`: никаких массивов на
+            // IO-потоке.
+            // ponytail: замок остаётся — drain держит его на время swap;
+            // lock-free кольцо, если захват когда-нибудь споткнётся о него.
+            guard abl.count > 0, let firstData = abl[0].mData else { return }
+            let perBuffer = Int(abl[0].mDataByteSize) / MemoryLayout<Float>.size
+            let channels = abl.count == 1 ? 2 : abl.count
+            let total = perBuffer * abl.count
+            let time = inInputTime.pointee
+            self.lock.lock()
+            defer { self.lock.unlock() }
+            if time.mFlags.contains(.sampleTimeValid) {
+                if let expected = self.expectedSampleTime, abs(time.mSampleTime - expected) > 0.5 {
+                    self.gaps += 1
+                }
+                self.expectedSampleTime = time.mSampleTime + Double(total / channels)
             }
-            guard !chunk.isEmpty else { return }
-            let interleaved: [Float]
-            if chunk.count == 1 {
-                // один буфер: каналы уже интерливлены
-                interleaved = chunk[0]
+            guard self.samples.count + total <= self.samples.capacity else {
+                self.overflows += 1
+                return
+            }
+            let base = self.samples.count
+            if abl.count == 1 {
+                self.samples.append(
+                    contentsOf: UnsafeBufferPointer(
+                        start: firstData.assumingMemoryBound(to: Float.self), count: perBuffer))
             } else {
-                // по буферу на канал: интерливим сами
-                let frames = chunk[0].count
-                var mixed: [Float] = []
-                mixed.reserveCapacity(frames * chunk.count)
-                for frame in 0..<frames {
-                    for channel in chunk where frame < channel.count {
-                        mixed.append(channel[frame])
+                for frame in 0..<perBuffer {
+                    for channel in 0..<abl.count {
+                        let data = abl[channel].mData ?? firstData
+                        self.samples.append(data.assumingMemoryBound(to: Float.self)[frame])
                     }
                 }
-                interleaved = mixed
             }
-            self.lock.lock()
-            if self.signalHostTime == nil,
-                let index = interleaved.firstIndex(where: { $0 != 0 }),
-                inInputTime.pointee.mFlags.contains(.hostTimeValid)
+            self.captured += total
+            if self.signalHostTime == nil, time.mFlags.contains(.hostTimeValid),
+                let index = self.samples[base...].firstIndex(where: { $0 != 0 })
             {
                 // Chunk start + offset of the first non-zero frame.
-                let frames = Double(index / max(abl.count == 1 ? 2 : abl.count, 1))
-                let rate = self.sampleRate
-                self.signalHostTime =
-                    inInputTime.pointee.mHostTime + nanosToHost(frames / rate * 1e9)
+                let frames = Double((index - base) / channels)
+                self.signalHostTime = time.mHostTime + nanosToHost(frames / self.sampleRate * 1e9)
             }
-            self.samples.append(contentsOf: interleaved)
-            self.lock.unlock()
         }
         guard status == noErr, let procID else {
             throw VerifyError.captureSetupFailed("AudioDeviceCreateIOProcID: \(status)")
@@ -575,9 +595,17 @@ func soak(
         let elapsed = Date().timeIntervalSince(started)
         if let stoppedEarly { report("STOPPED: \(stoppedEarly)") }
         report("\nSOAK " + soakLine(elapsed: elapsed, checker: checker))
-        // A run that never locked on checked nothing — that is not a pass.
-        let checkedSeconds = Double(checker.checkedSamples) / 2 / 96000
-        return stoppedEarly == nil && checker.dropouts == 0 && checkedSeconds > elapsed * 0.9
+        // Не проверено может быть только тишина перед стартом и захват после
+        // последнего drain (до секунды). Прежний допуск 10% пропускал выпавший целиком период:
+        // детектор снова попадал в фазу (аудит Codex S25). Разрыв или
+        // переполнение захвата — тоже провал: потерянное сравнение не видит.
+        let integrity = recorder.integrity
+        let unchecked = Double(integrity.captured - checker.checkedSamples) / 2 / 96000
+        report(
+            "capture: \(integrity.gaps) gaps, \(integrity.overflows) overflows, "
+                + String(format: "%.2f s unchecked", unchecked))
+        return stoppedEarly == nil && checker.dropouts == 0 && checker.checkedSamples > 0
+            && integrity.gaps == 0 && integrity.overflows == 0 && unchecked <= 3
     } catch {
         report("soak failed: \(error)")
         return false
