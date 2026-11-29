@@ -134,7 +134,19 @@ final class AppEnvironment {
     /// Пока пользователь печатает, глобальные горячие клавиши без модификаторов
     /// (`Space`, `←`, `→`) отключаются: как пункты меню они перехватывают событие
     /// раньше текстового поля, и в поиск было бы не набрать пробел.
-    var isEditingText: Bool { searchFieldFocused || renamingPlaylist }
+    var isEditingText: Bool {
+        Self.isEditingText(
+            searchFocused: searchFieldFocused, searchText: searchText, renaming: renamingPlaylist)
+    }
+
+    /// An empty search field doesn't count as typing: AppKit gives it focus at
+    /// launch, and a leading space or arrow there means nothing — so Space
+    /// still plays and pauses until the user actually starts a query.
+    nonisolated static func isEditingText(searchFocused: Bool, searchText: String, renaming: Bool)
+        -> Bool
+    {
+        renaming || (searchFocused && !searchText.isEmpty)
+    }
     /// Клавиатурный фокус на горизонтальной полке альбомов: ←/→ листают её,
     /// а не перематывают (⌘←/⌘→ и медиа-клавиши работают как всегда).
     var shelfFocused = false
