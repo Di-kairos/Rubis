@@ -5,13 +5,14 @@ ecosystem: standalone
 repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
-hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.8 (39)"
-head: "928b2b4"
-tests: "298 passed in 5 packages (DesignSystem 9, Core 75, MusicLibrary 109, Playback 61, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
+hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.9 (40)"
+head: "2ad0da5"
+tests: "318 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 113, Playback 75, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 24
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Релиз 0.11.9 (40) опубликован 2026-11-29 (MacBook) из 2ad0da5: RUBIS_RELEASE=1 make-dmg, пакеты 318/318, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 e37dbb01…, 12644245 байт, appcast 2f530cd (item 40) сверен по живой ссылке. В нём: исправления аудита Codex S25 (d98532a, c883fd7, 4d3908d, d2ea5d3, a234d31, 32f4bd5, 6616f68, 08cde75, 928b2b4; D-025). Первая попытка сборки упала на заблокированном экране: notarytool не читает профиль rubis из связки ключей, пока Mac заблокирован. Не проверено: живое автообновление 0.11.8 → 0.11.9; SOAK=8 с новым детектором (чек-лист 1.7)"
   - "Релиз 0.11.8 (39) опубликован 2026-11-29 (MacBook) из 5e1a41c: RUBIS_RELEASE=1 make-dmg, пакеты 298/298, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 16ca05e9…, 12619641 байт, appcast bf6c825 (item 39) сверен по живой ссылке. В нём: сборник одной папкой — один альбом (dbb8b92, D-024). Не проверено: живое автообновление 0.11.7 → 0.11.8 и Untinted у владельца после Rescan"
   - "Сборник одной папкой без ALBUMARTIST/COMPILATION распадался на альбом на артиста (живьём на 0.11.7: Untinted — 11 альбомов по треку). dbb8b92: FolderAlbums в конце скана сводит такие куски в один (D-024). MusicLibrary 109/109; на копии живой базы Rescan дал 1 альбом Various Artists, 12 треков, альбомов 240 → 230, других слияний нет. В релизе 0.11.8"
   - "Релиз 0.11.7 (38) опубликован 2026-11-29 (MacBook) из 1f70200: RUBIS_RELEASE=1 make-dmg (тесты пакетов зелёные), нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 c9d9f16e…, 12874036 байт, appcast 0884a22 (item 38) сверен по живой ссылке. В нём: пробел после запуска при пустом поиске (d76dea9), фокус поиска кликом по отступам и иконке (bfc3089, реальный клик мышью на Debug-стенде). Не проверено: живое автообновление 0.11.6 → 0.11.7 и пробел с клавиатуры на релизной сборке"
@@ -57,7 +58,12 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`928b2b4`](https://github.com/Di-kairos/Rubis/commit/928b2b4) —
+Текущий HEAD: [`2ad0da5`](https://github.com/Di-kairos/Rubis/commit/2ad0da5) —
+`chore(release): version 0.11.9 (40)`. Выпущена **0.11.9** (build 40)
+2026-11-29 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
+`accepted / Notarized Developer ID`, sha256 `e37dbb01…`, appcast
+[`2f530cd`](https://github.com/Di-kairos/rubis-releases/commit/2f530cd) сверен по
+живой ссылке. Перед ним [`928b2b4`](https://github.com/Di-kairos/Rubis/commit/928b2b4) —
 `fix(playback): check the command is current right after the settle lookup` (2026-11-29, MacBook; третий круг аудита Codex S25; PlaybackEngine 75/75, audio-verify 24/24; в релиз 0.11.9). Перед ним [`08cde75`](https://github.com/Di-kairos/Rubis/commit/08cde75) —
 `fix(audio-verify): check the soak capture against the wall clock` (2026-11-29, MacBook; второй круг аудита Codex S25: Sync по source_id (32f4bd5), формат выхода, DoP, hog (6616f68), soak по часам; в релиз — следующий). Перед ним [`a234d31`](https://github.com/Di-kairos/Rubis/commit/a234d31) —
 `fix(audio-verify): fail the soak on capture gaps, not just sample mismatches` (2026-11-29, MacBook; аудит Codex S25 №9; SOAK=8 повторить с новым детектором (чек-лист 1.7)). Перед ним [`d2ea5d3`](https://github.com/Di-kairos/Rubis/commit/d2ea5d3) —
