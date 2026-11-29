@@ -8,6 +8,7 @@ import Testing
 @testable import PlaybackEngine
 
 private let dac = AudioDeviceController.DeviceInfo(id: 7, uid: "usb-dac", name: "USB DAC")
+private let speakers = AudioDeviceController.DeviceInfo(id: 9, uid: "built-in", name: "Speakers")
 
 /// Шлюз: вызов HAL висит, пока тест его не отпустит. Так видно, что успело
 /// случиться на акторе за время ожидания.
@@ -53,8 +54,19 @@ private final class HogLedgerDevices: AudioDevicesProviding {
     let acquire = Gate()
     let unobserve = Gate()
     let lookup = Gate()
+    /// Ожидание сдвига default после hog (`settleAfterHog`).
+    let settle = Gate()
+    /// Уводит ли hog default на динамики (как CoreAudio с default-ЦАП).
+    let movesDefault = Mutex(false)
+    /// Движок, уходящий за default (AVAudioEngine так и делает).
+    let follower = Mutex<RoutedEngine?>(nil)
 
-    func defaultOutputDevice() async throws -> AudioDeviceController.DeviceInfo? { dac }
+    func defaultOutputDevice() async throws -> AudioDeviceController.DeviceInfo? {
+        // После hog CoreAudio уводит default на динамики — как в жизни.
+        guard movesDefault.withLock({ $0 }), hogged.withLock({ $0 }) else { return dac }
+        await settle.pass()
+        return speakers
+    }
     func device(uid: String) async throws -> AudioDeviceController.DeviceInfo? { dac }
     func isBuiltInDevice(deviceID: UInt32) async -> Bool {
         await lookup.pass()
@@ -63,6 +75,7 @@ private final class HogLedgerDevices: AudioDevicesProviding {
     func startHogging(deviceID: UInt32) async -> Bool {
         await acquire.pass()
         hogged.withLock { $0 = true }
+        if movesDefault.withLock({ $0 }) { follower.withLock { $0?.followDefault(to: speakers.id) } }
         return true
     }
     func stopHogging(deviceID: UInt32) async { hogged.withLock { $0 = false } }
@@ -83,6 +96,31 @@ private final class HogLedgerDevices: AudioDevicesProviding {
     func observeDeviceDeath(deviceID: UInt32, onDeath: @escaping @Sendable () -> Void) async throws
     {}
     func stopObservingDeviceDeath() async { await unobserve.pass() }
+}
+
+/// Движок, который помнит, куда его переключали.
+private final class RoutedEngine: PlaybackEngineDriving, Sendable {
+    let switches = Mutex<[AudioObjectID]>([])
+    private let device = Mutex<AudioObjectID>(speakers.id)
+
+    var nowPlayingID: ObjectIdentifier? { nil }
+    var queueIsEmpty: Bool { true }
+    var currentTime: TimeInterval? { 0 }
+    var totalTime: TimeInterval? { 5 }
+    func play(_ decoder: any PCMDecoding) throws {}
+    func enqueue(_ decoder: any PCMDecoding) throws {}
+    func clearQueue() {}
+    @discardableResult func pause() -> Bool { true }
+    @discardableResult func resume() -> Bool { true }
+    func stop() {}
+    @discardableResult func seek(time: TimeInterval) -> Bool { true }
+    var outputDeviceID: AudioObjectID { device.withLock { $0 } }
+    func setOutputDeviceID(_ id: AudioObjectID) throws {
+        device.withLock { $0 = id }
+        switches.withLock { $0.append(id) }
+    }
+    func followDefault(to id: AudioObjectID) { device.withLock { $0 = id } }
+    func install(delegate: AnyObject?) {}
 }
 
 private final class SilentEngine: PlaybackEngineDriving, Sendable {
@@ -150,6 +188,26 @@ struct HogOwnershipTests {
         await starting.value
 
         #expect(devices.hogged.withLock { $0 } == false, "устаревший старт ЦАП не захватил")
+    }
+
+    /// Третий круг аудита: Stop, пока старт ждёт сдвига default после hog.
+    /// Устаревшая команда не должна потом переключать движок на свой выход.
+    @Test func stopDuringTheSettleDoesNotRerouteTheEngine() async throws {
+        let (_, devices, items) = try rig()
+        let engine = RoutedEngine()
+        let player = Player(devices: devices, engine: engine)
+        devices.movesDefault.withLock { $0 = true }
+        devices.follower.withLock { $0 = engine }
+        devices.settle.arm()
+        let starting = Task { await player.play(items: items, startAt: 0) }
+        await devices.settle.waitUntilEntered()
+
+        await player.stop()
+        let switchesAtStop = engine.switches.withLock { $0.count }
+        devices.settle.open()
+        await starting.value
+
+        #expect(engine.switches.withLock { $0.count } == switchesAtStop, "после Stop выход не трогают")
     }
 
     @Test func anOldReleaseDoesNotFreeTheNewCommandsHog() async throws {

@@ -539,7 +539,12 @@ public actor Player {
     /// конфигурации всё равно вернёт движок, но уже с выпадением.
     private func settleAfterHog(_ id: UInt32, generation mine: UInt64) async {
         for _ in 0..<50 {
-            if (try? await devices.defaultOutputDevice())?.id != id { break }
+            let current = try? await devices.defaultOutputDevice()
+            // Сверка — сразу после ожидания: иначе выход по `break` вёл
+            // устаревшую команду к переключению движка новой обратно на её
+            // выход (аудит Codex S25).
+            guard mine == generation else { return }
+            if current?.id != id { break }
             try? await Task.sleep(for: .milliseconds(5))
             guard mine == generation else { return }
         }
