@@ -5,14 +5,15 @@ ecosystem: standalone
 repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
-hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.7 (38)"
-head: "dbb8b92"
+hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.8 (39)"
+head: "5e1a41c"
 tests: "298 passed in 5 packages (DesignSystem 9, Core 75, MusicLibrary 109, Playback 61, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 24
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
-  - "Сборник одной папкой без ALBUMARTIST/COMPILATION распадался на альбом на артиста (живьём на 0.11.7: Untinted — 11 альбомов по треку). dbb8b92: FolderAlbums в конце скана сводит такие куски в один (D-024). MusicLibrary 109/109; на копии живой базы Rescan дал 1 альбом Various Artists, 12 треков, альбомов 240 → 230, других слияний нет. В релиз — следующий (0.11.8); у владельца починится после скана в новой версии"
+  - "Релиз 0.11.8 (39) опубликован 2026-11-29 (MacBook) из 5e1a41c: RUBIS_RELEASE=1 make-dmg, пакеты 298/298, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 16ca05e9…, 12619641 байт, appcast bf6c825 (item 39) сверен по живой ссылке. В нём: сборник одной папкой — один альбом (dbb8b92, D-024). Не проверено: живое автообновление 0.11.7 → 0.11.8 и Untinted у владельца после Rescan"
+  - "Сборник одной папкой без ALBUMARTIST/COMPILATION распадался на альбом на артиста (живьём на 0.11.7: Untinted — 11 альбомов по треку). dbb8b92: FolderAlbums в конце скана сводит такие куски в один (D-024). MusicLibrary 109/109; на копии живой базы Rescan дал 1 альбом Various Artists, 12 треков, альбомов 240 → 230, других слияний нет. В релизе 0.11.8"
   - "Релиз 0.11.7 (38) опубликован 2026-11-29 (MacBook) из 1f70200: RUBIS_RELEASE=1 make-dmg (тесты пакетов зелёные), нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 c9d9f16e…, 12874036 байт, appcast 0884a22 (item 38) сверен по живой ссылке. В нём: пробел после запуска при пустом поиске (d76dea9), фокус поиска кликом по отступам и иконке (bfc3089, реальный клик мышью на Debug-стенде). Не проверено: живое автообновление 0.11.6 → 0.11.7 и пробел с клавиатуры на релизной сборке"
   - "Релиз 0.11.6 (37) опубликован 2026-11-23 (MacBook) из 95124f0: пакеты 295/295, EscapementTests 20/20, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 a3c316d7…, 12869311 байт, appcast 4f99cb5 (item 37) сверен по живой ссылке. В нём: двойной клик по системному порогу (52dc620), отключённый ЦАП «not connected» (c68e003). Живое автообновление 0.11.5 → 0.11.6 пройдено (лог Sparkle, стоит 37). Живьём не проверены: строка «not connected» в окне Settings, двойной клик на полке альбомов и в поиске"
   - "Двойной клик в очереди Now Playing, на полке альбомов и в поиске срабатывал не с первого раза: onTapGesture(count: 2) ждёт меньше системного порога 0.5 с. 52dc620: счёт кликов по NSEvent.clickCount. Живой A/B на Debug-стенде 2026-11-23 (0.11.5 — нет при ~0.48 с; фикс — да при 0.40 с). В релиз 0.11.6"
@@ -56,10 +57,15 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`dbb8b92`](https://github.com/Di-kairos/Rubis/commit/dbb8b92) —
+Текущий HEAD: [`5e1a41c`](https://github.com/Di-kairos/Rubis/commit/5e1a41c) —
+`chore(release): version 0.11.8 (39)`. Выпущена **0.11.8** (build 39)
+2026-11-29 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
+`accepted / Notarized Developer ID`, sha256 `16ca05e9…`, appcast
+[`bf6c825`](https://github.com/Di-kairos/rubis-releases/commit/bf6c825) сверен по
+живой ссылке. Перед ним [`dbb8b92`](https://github.com/Di-kairos/Rubis/commit/dbb8b92) —
 `fix(library): keep a compilation folder as one album` (2026-11-29, MacBook;
 D-024, MusicLibrary 109/109, Rescan на копии живой базы — Untinted стал одним
-альбомом Various Artists из 12 треков; в релиз — следующий). Перед ним
+альбомом Various Artists из 12 треков; в релизе 0.11.8). Перед ним
 [`1f70200`](https://github.com/Di-kairos/Rubis/commit/1f70200) —
 `chore(release): version 0.11.7 (38)`. Выпущена **0.11.7** (build 38)
 2026-11-29 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
