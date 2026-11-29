@@ -6,7 +6,7 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.8 (39)"
-head: "a234d31"
+head: "08cde75"
 tests: "298 passed in 5 packages (DesignSystem 9, Core 75, MusicLibrary 109, Playback 61, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 24
 last_reviewed: 2026-10-05
@@ -57,7 +57,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`a234d31`](https://github.com/Di-kairos/Rubis/commit/a234d31) —
+Текущий HEAD: [`08cde75`](https://github.com/Di-kairos/Rubis/commit/08cde75) —
+`fix(audio-verify): check the soak capture against the wall clock` (2026-11-29, MacBook; второй круг аудита Codex S25: Sync по source_id (32f4bd5), формат выхода, DoP, hog (6616f68), soak по часам; в релиз — следующий). Перед ним [`a234d31`](https://github.com/Di-kairos/Rubis/commit/a234d31) —
 `fix(audio-verify): fail the soak on capture gaps, not just sample mismatches` (2026-11-29, MacBook; аудит Codex S25 №9; SOAK=8 повторить с новым детектором (чек-лист 1.7)). Перед ним [`d2ea5d3`](https://github.com/Di-kairos/Rubis/commit/d2ea5d3) —
 `fix(subsonic): treat another server or account as a new catalog` (2026-11-29, MacBook; аудит Codex S25 №4; EscapementCore 77/77, EscapementTests 24/24; в релиз — следующий). Перед ним [`4d3908d`](https://github.com/Di-kairos/Rubis/commit/4d3908d) —
 `fix(playback): claim bit-perfect only when the samples reach the DAC unchanged` (2026-11-29, MacBook; аудит Codex S25 №5–6, D-025; PlaybackEngine 70/70, audio-verify 24/24; в релиз — следующий). Перед ним [`c883fd7`](https://github.com/Di-kairos/Rubis/commit/c883fd7) —
