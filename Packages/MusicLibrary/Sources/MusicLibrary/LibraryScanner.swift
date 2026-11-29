@@ -618,6 +618,7 @@ public actor LibraryScanner {
             try database.execute(
                 sql: "UPDATE source SET last_scan_at = ? WHERE id = ?",
                 arguments: [Date(), source.id])
+            try FolderAlbums.run(database, sourceID: source.id)
             try ArtistTidy.run(database)
         }
         log(
@@ -996,7 +997,7 @@ public actor LibraryScanner {
         return (values?.fileSize.map(Int64.init), values?.contentModificationDate)
     }
 
-    private static func resolveArtist(
+    static func resolveArtist(
         name: String?, cache: inout [String: Int64], database: Database
     ) throws -> Int64? {
         guard let name, !name.isEmpty else { return nil }
