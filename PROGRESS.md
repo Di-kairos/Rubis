@@ -6,8 +6,8 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.6 (37)"
-head: "95124f0"
-tests: "295 passed in 5 packages (DesignSystem 9, Core 75, MusicLibrary 106, Playback 61, Subsonic 44) + EscapementTests 20/20; app Debug without warnings (Xcode 27)"
+head: "d76dea9"
+tests: "295 passed in 5 packages (DesignSystem 9, Core 75, MusicLibrary 106, Playback 61, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 24
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
@@ -54,7 +54,11 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`95124f0`](https://github.com/Di-kairos/Rubis/commit/95124f0) —
+Текущий HEAD: [`d76dea9`](https://github.com/Di-kairos/Rubis/commit/d76dea9) —
+`fix(app): keep Space playing while the search field is empty` (2026-11-29,
+MacBook; найдено живым прогоном чек-листа на 0.11.6: при запуске поле поиска в
+фокусе и Play/Pause выключен; EscapementTests 24/24, проверено на Debug-стенде;
+в релиз — следующий). Перед ним [`95124f0`](https://github.com/Di-kairos/Rubis/commit/95124f0) —
 `chore(release): version 0.11.6 (37)`. Выпущена **0.11.6** (build 37)
 2026-11-23 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
 `accepted / Notarized Developer ID`, sha256 `a3c316d7…`, appcast
