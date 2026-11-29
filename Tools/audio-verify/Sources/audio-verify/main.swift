@@ -601,11 +601,18 @@ func soak(
         // переполнение захвата — тоже провал: потерянное сравнение не видит.
         let integrity = recorder.integrity
         let unchecked = Double(integrity.captured - checker.checkedSamples) / 2 / 96000
+        // Захват, переставший приходить совсем, разрыва не покажет — следующего
+        // цикла нет. Поэтому ещё и сверка с часами: захвачено не меньше, чем
+        // прошло времени (второй круг аудита Codex S25).
+        let capturedSeconds = Double(integrity.captured) / 2 / 96000
         report(
             "capture: \(integrity.gaps) gaps, \(integrity.overflows) overflows, "
-                + String(format: "%.2f s unchecked", unchecked))
+                + String(
+                    format: "%.2f s unchecked, %.2f s captured of %.2f s", unchecked,
+                    capturedSeconds, elapsed))
         return stoppedEarly == nil && checker.dropouts == 0 && checker.checkedSamples > 0
             && integrity.gaps == 0 && integrity.overflows == 0 && unchecked <= 3
+            && capturedSeconds >= elapsed - 1
     } catch {
         report("soak failed: \(error)")
         return false
