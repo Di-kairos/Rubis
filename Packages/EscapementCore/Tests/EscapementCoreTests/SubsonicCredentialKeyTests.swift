@@ -38,3 +38,26 @@ struct SubsonicCredentialKeyTests {
         #expect(SubsonicCredentialKey.stale(old: key("не адрес"), new: new) == nil)
     }
 }
+
+/// Аудит Codex S25 №4: другой сервер под тем же источником переписывал
+/// плейлисты чужими треками с теми же id.
+struct SubsonicCatalogIDTests {
+    private func id(_ url: String, _ user: String = "di") -> SubsonicCatalogID {
+        SubsonicCatalogID(serverURL: url, username: user)
+    }
+
+    @Test func spellingOfTheSameAddressIsTheSameCatalog() {
+        #expect(id("https://Music.example.com/") == id("https://music.example.com"))
+        #expect(id("https://music.example.com:443") == id("https://music.example.com"))
+        #expect(id(" http://nas.local:4533/ ") == id("http://nas.local:4533"))
+    }
+
+    @Test func anotherHostPortPathOrUserIsAnotherCatalog() {
+        let base = id("https://host.example.com/music-a")
+        #expect(base != id("https://other.example.com/music-a"))
+        #expect(base != id("https://host.example.com:8443/music-a"))
+        #expect(base != id("https://host.example.com/music-b"))
+        #expect(base != id("http://host.example.com/music-a"))
+        #expect(base != id("https://host.example.com/music-a", "guest"))
+    }
+}

@@ -33,3 +33,26 @@ public struct SubsonicCredentialKey: Equatable, Sendable {
         return old
     }
 }
+
+/// Каталог Subsonic-сервера: одни и те же remote id значат одни и те же треки
+/// только у того же адреса и пользователя. Ключ связки (хост + логин) для
+/// этого узок: `host:443/music-a` и `host:8443/music-b` — разные каталоги с
+/// пересекающимися id (аудит Codex S25). Пароль в идентичность не входит.
+public struct SubsonicCatalogID: Equatable, Sendable {
+    let scheme: String
+    let host: String
+    let port: Int
+    let path: String
+    let username: String
+
+    public init(serverURL: String, username: String) {
+        let url = URL(string: serverURL.trimmingCharacters(in: .whitespacesAndNewlines))
+        scheme = url?.scheme?.lowercased() ?? ""
+        host = url?.host?.lowercased() ?? ""
+        port = url?.port ?? (scheme == "https" ? 443 : 80)
+        var path = url?.path ?? ""
+        while path.hasSuffix("/") { path.removeLast() }
+        self.path = path
+        self.username = username
+    }
+}

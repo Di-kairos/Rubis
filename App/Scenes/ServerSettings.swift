@@ -49,8 +49,10 @@ struct ServerSettings: View {
             HStack(spacing: DS.Space.md) {
                 Button("Test connection") { test() }
                     .disabled(!isFilled || status == .testing)
+                // Сохранение во время синхронизации заменило бы источник под
+                // идущей записью каталога.
                 Button("Save") { save() }
-                    .disabled(!isFilled)
+                    .disabled(!isFilled || syncing)
                 if let existing {
                     // Каталог тянется по явной команде: приложение не ходит
                     // в сеть само (SPEC §1.2). ⌘R делает то же для всех источников.
@@ -187,6 +189,16 @@ struct ServerSettings: View {
             status = .failed(SubsonicError.invalidServerURL.errorDescription ?? "")
             return
         }
+        // Другой адрес или пользователь — другой каталог: те же remote id там
+        // значат другие треки, и Sync переписал бы ими плейлисты (аудит Codex
+        // S25). Такой сервер заменяет прежний, как Remove + новый, с тем же
+        // подтверждением; правка пароля остаётся правкой.
+        let replacing =
+            existing.map { old in
+                SubsonicCatalogID(serverURL: old.serverUrl ?? "", username: old.username ?? "")
+                    != SubsonicCatalogID(serverURL: trimmed, username: username)
+            } ?? false
+        if replacing, let old = existing, !confirmReplacing(old) { return }
         // Новый секрет сначала подтверждается связкой; старый убирается потом.
         let stored = SubsonicPasswordStore.save(password, host: host, username: username)
         guard stored == errSecSuccess else {
@@ -205,12 +217,19 @@ struct ServerSettings: View {
         }
 
         var source =
-            existing ?? Source(kind: .subsonic, displayName: host, serverUrl: trimmed)
+            (replacing ? nil : existing)
+            ?? Source(kind: .subsonic, displayName: host, serverUrl: trimmed)
         source.displayName = host
         source.serverUrl = trimmed
         source.username = username
         do {
-            try env.sourceRepo.upsert(source)
+            if replacing, let old = existing {
+                try env.sourceRepo.replace(old.id, with: source)
+                Task { await env.remote.unregister(sourceId: old.id) }
+                env.sourcesDidChange()
+            } else {
+                try env.sourceRepo.upsert(source)
+            }
             existing = source
             if let stale = SubsonicCredentialKey.stale(old: oldKey, new: newKey) {
                 SubsonicPasswordStore.delete(host: stale.host, username: stale.username)
@@ -222,6 +241,19 @@ struct ServerSettings: View {
         } catch {
             status = .failed(error.localizedDescription)
         }
+    }
+
+    /// Тот же разговор, что у Remove: треки прежнего сервера уходят из
+    /// библиотеки и плейлистов.
+    private func confirmReplacing(_ old: Source) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = "Replace server “\(old.displayName)”?"
+        alert.informativeText =
+            "This is a different server or account. Tracks of “\(old.displayName)” leave the "
+            + "library and every playlist; the new server's catalog arrives with the next Sync."
+        alert.addButton(withTitle: "Replace")
+        alert.addButton(withTitle: "Cancel")
+        return alert.runModal() == .alertFirstButtonReturn
     }
 
     private func refreshCacheSize() async {

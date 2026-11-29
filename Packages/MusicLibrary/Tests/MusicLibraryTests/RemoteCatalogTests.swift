@@ -33,6 +33,23 @@ struct RemoteCatalogTests {
         #expect(map["so-1"] == inserted.first?.id)
     }
 
+    /// Аудит Codex S25 №4: другой сервер — другой источник. Прежние id не
+    /// достаются новому каталогу, где те же id значат другие треки.
+    @Test func replacingTheServerStartsAFreshCatalog() throws {
+        let db = try AppDatabase.inMemory()
+        let old = try makeServerSource(db)
+        let repo = TrackRepository(db: db)
+        _ = try repo.insert([remoteTrack("42", source: old)])
+        let fresh = Source(
+            kind: .subsonic, displayName: "Other", serverUrl: "https://other.example.org")
+
+        try SourceRepository(db: db).replace(old.id, with: fresh)
+
+        #expect(try SourceRepository(db: db).all().map(\.id) == [fresh.id])
+        #expect(try repo.remoteIds(inSource: fresh.id).isEmpty)
+        #expect(try repo.remoteIds(inSource: old.id).isEmpty)
+    }
+
     @Test func localTracksStayOutOfTheRemoteMap() throws {
         // У локальных строк `remote_id` пуст — синк не должен считать их своими
         // и уж тем более удалять, когда сервер о них не знает.

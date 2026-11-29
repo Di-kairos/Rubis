@@ -477,4 +477,14 @@ public struct SourceRepository: Sendable {
     public func delete(id: String) throws {
         _ = try db.writer.write { try Source.deleteAll($0, keys: [id]) }
     }
+
+    /// Другой сервер вместо прежнего: прежний источник уходит каскадом (его
+    /// треки и их места в плейлистах), новый записывается — одной транзакцией,
+    /// чтобы отказ на середине не оставил библиотеку без обоих.
+    public func replace(_ oldID: String, with source: Source) throws {
+        try db.writer.write { database in
+            _ = try Source.deleteAll(database, keys: [oldID])
+            try source.save(database)
+        }
+    }
 }
