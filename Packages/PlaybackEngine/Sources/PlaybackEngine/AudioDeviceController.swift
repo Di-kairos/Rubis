@@ -96,17 +96,16 @@ public actor AudioDeviceController {
         var integerCapacity: Int { isFloat ? min(bits, 32) - 8 : bits }
     }
 
-    /// Самый узкий из применённых форматов выходных потоков; `nil` — HAL не
-    /// ответил, и bit-perfect тогда не заявляется.
-    public func outputPrecision(deviceID: UInt32) throws -> OutputPrecision? {
-        try requireDevice(deviceID).streams(inScope: .output)
-            .map { stream in
-                let format = try stream.physicalFormat
-                return OutputPrecision(
-                    bits: Int(format.mBitsPerChannel),
-                    isFloat: format.mFormatFlags & kAudioFormatFlagIsFloat != 0)
-            }
-            .min { $0.integerCapacity < $1.integerCapacity }
+    /// Применённые форматы всех выходных потоков. Сводить их к одному
+    /// «самому узкому» нельзя: Float32 и int32 узки по-разному (аудит Codex
+    /// S25), поэтому источник сверяется с каждым.
+    public func outputPrecisions(deviceID: UInt32) throws -> [OutputPrecision] {
+        try requireDevice(deviceID).streams(inScope: .output).map { stream in
+            let format = try stream.physicalFormat
+            return OutputPrecision(
+                bits: Int(format.mBitsPerChannel),
+                isFloat: format.mFormatFlags & kAudioFormatFlagIsFloat != 0)
+        }
     }
 
     /// Линейный PCM на `rate` с тем же числом каналов: целое прежде float,
@@ -115,8 +114,13 @@ public actor AudioDeviceController {
         in available: [(AudioStreamBasicDescription, ClosedRange<Double>)],
         at rate: Double, channels: UInt32
     ) -> AudioStreamBasicDescription? {
-        func rank(_ f: AudioStreamBasicDescription) -> (UInt32, UInt32) {
-            (f.mFormatFlags & kAudioFormatFlagIsFloat == 0 ? 1 : 0, f.mBitsPerChannel)
+        // Сколько бит целого сэмпла формат несёт точно (Float32 — 24), и при
+        // равенстве — целое: int16 не должен обойти Float32, иначе DoP и 24-бит
+        // PCM уходили бы урезанными (аудит Codex S25).
+        func rank(_ f: AudioStreamBasicDescription) -> (Int, Int) {
+            let isFloat = f.mFormatFlags & kAudioFormatFlagIsFloat != 0
+            let precision = OutputPrecision(bits: Int(f.mBitsPerChannel), isFloat: isFloat)
+            return (precision.integerCapacity, isFloat ? 0 : 1)
         }
         let candidates = available.filter { format, range in
             format.mFormatID == kAudioFormatLinearPCM

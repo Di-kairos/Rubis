@@ -86,6 +86,50 @@ struct DSD256Tests {
         #expect(devices.deepened == [705_600])
     }
 
+    /// Аудит Codex S25: HAL не взял 24-битный формат — DoP-пакеты ушли бы
+    /// урезанными. Отказ с объяснением, а не шум из ЦАП.
+    @Test func doPOnANarrowAppliedFormatIsRefused() async throws {
+        let url = try Self.makeDSF(rate: 11_289_600)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let player = Player(
+            devices: DoPDevices(applied: [.init(bits: 16, isFloat: false)]),
+            configuration: AudioConfiguration(dopConfirmedDeviceUIDs: [DoPDevices.dac.uid]),
+            engine: SilentEngine())
+        let track = Track(
+            id: 1, sourceId: "s", relativePath: url.lastPathComponent, title: "Money",
+            duration: 1, codec: "dsf", sampleRate: 11_289_600)
+
+        await player.play(items: [PlaybackItem(track: track, url: url)])
+
+        guard case .failed(_, let error) = await player.state else {
+            Issue.record("DoP на 16-битном выходе не должен играть")
+            return
+        }
+        #expect(error == PlaybackError.dopTruncated(device: DoPDevices.dac.name))
+    }
+
+    /// Аудит Codex S25: целое обходило Float32 при любой ширине, и при выборе
+    /// из int16 и Float32 побеждал int16 — урезая 24-бит PCM и DoP.
+    @Test func float32BeatsANarrowerInteger() throws {
+        func pcm(_ bits: UInt32, float: Bool) -> (AudioStreamBasicDescription, ClosedRange<Double>) {
+            var f = AudioStreamBasicDescription()
+            f.mFormatID = kAudioFormatLinearPCM
+            f.mFormatFlags = float ? kAudioFormatFlagIsFloat : kAudioFormatFlagIsSignedInteger
+            f.mSampleRate = 176_400
+            f.mBitsPerChannel = bits
+            f.mChannelsPerFrame = 2
+            return (f, 176_400...176_400)
+        }
+        let narrow = try #require(
+            AudioDeviceController.deepestFormat(
+                in: [pcm(16, float: false), pcm(32, float: true)], at: 176_400, channels: 2))
+        #expect(narrow.mFormatFlags & kAudioFormatFlagIsFloat != 0)
+        let tie = try #require(
+            AudioDeviceController.deepestFormat(
+                in: [pcm(32, float: true), pcm(24, float: false)], at: 176_400, channels: 2))
+        #expect(tie.mBitsPerChannel == 24, "при равной точности — целое")
+    }
+
     /// Живой баг S23, третья половина: FiiO стоял на 16 бит, DoP-маркеры
     /// обрезались, и ЦАП играл шум. Выбор — 32-бит целое, не 16 и не float.
     @Test func deepestFormatPicksWidestIntegerAtTheRate() throws {
@@ -120,7 +164,13 @@ private final class DoPDevices: AudioDevicesProviding {
     static let dac = AudioDeviceController.DeviceInfo(id: 104, uid: "fiio", name: "FIIO QX13")
     private let current = Mutex<Double>(44_100)
     private let deepenedRates = Mutex<[Double]>([])
+    /// Что HAL отдаёт как применённый формат после выбора самого глубокого.
+    let applied: [AudioDeviceController.OutputPrecision]
     var rate: Double { current.withLock { $0 } }
+
+    init(applied: [AudioDeviceController.OutputPrecision] = [.init(bits: 32, isFloat: false)]) {
+        self.applied = applied
+    }
     var deepened: [Double] { deepenedRates.withLock { $0 } }
 
     func defaultOutputDevice() async throws -> AudioDeviceController.DeviceInfo? { Self.dac }
@@ -146,8 +196,8 @@ private final class DoPDevices: AudioDevicesProviding {
         deepenedRates.withLock { $0.append(rate) }
         return true
     }
-    func outputPrecision(deviceID: UInt32) async throws -> AudioDeviceController.OutputPrecision? {
-        .init(bits: 24, isFloat: false)
+    func outputPrecisions(deviceID: UInt32) async throws -> [AudioDeviceController.OutputPrecision] {
+        applied
     }
     func hasVolumeControl(deviceID: UInt32) async -> Bool { false }
     func volumeScalar(deviceID: UInt32) async -> Float? { nil }

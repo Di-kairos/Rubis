@@ -18,6 +18,9 @@ public enum PlaybackError: Error, Sendable, Equatable, LocalizedError {
     /// `rateFallback = .refuse` запрещает ресемплинг. Отказ намеренный —
     /// в строке состояния он обязан читаться как решение, а не как поломка.
     case rateRefused(source: Double, device: String)
+    /// Устройство приняло частоту DoP, но не 24-битный формат: маркеры
+    /// пакетов дошли бы до ЦАП урезанными, и он играл бы шум.
+    case dopTruncated(device: String)
 
     /// Текст для строки состояния — то, что владелец видит вместо кода ошибки.
     public var errorDescription: String? {
@@ -34,6 +37,8 @@ public enum PlaybackError: Error, Sendable, Equatable, LocalizedError {
             // Частота — приборное число: точка, а не запятая локали.
             let khz = String(format: "%g", locale: Locale(identifier: "en_US_POSIX"), source / 1000)
             return "Refused: \(device) cannot do \(khz) kHz, and resampling is off"
+        case .dopTruncated(let device):
+            return "Refused: \(device) did not take a 24-bit format for DoP — set DSD mode to PCM in Settings → Audio"
         }
     }
 }

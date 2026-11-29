@@ -33,6 +33,14 @@ struct SamplePrecisionTests {
         #expect(!AudioProbe.SamplePrecision.float(64).survives(float32))
     }
 
+    /// Потоки разного вида сверяются каждый: Float32-источник не проходит
+    /// через выход, где второй поток — int32.
+    @Test func everyOutputStreamMustCarryTheSource() {
+        let streams = [float32, int32]
+        #expect(!streams.allSatisfy { AudioProbe.SamplePrecision.float(32).survives($0) })
+        #expect(streams.allSatisfy { AudioProbe.SamplePrecision.integer(24).survives($0) })
+    }
+
     @Test func float32OutputCarries24IntegerBits() {
         #expect(float32.integerCapacity == 24)
         #expect(int16.integerCapacity == 16)

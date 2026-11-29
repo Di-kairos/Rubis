@@ -61,8 +61,8 @@ private final class HoggableDevices: AudioDevicesProviding {
     func nominalSampleRate(deviceID: UInt32) async throws -> Double { 176400 }
     func setNominalSampleRate(deviceID: UInt32, rate: Double) async throws {}
     func selectDeepestFormat(deviceID: UInt32, rate: Double) async throws -> Bool { false }
-    func outputPrecision(deviceID: UInt32) async throws -> AudioDeviceController.OutputPrecision? {
-        .init(bits: 24, isFloat: false)
+    func outputPrecisions(deviceID: UInt32) async throws -> [AudioDeviceController.OutputPrecision] {
+        [.init(bits: 24, isFloat: false)]
     }
     func hasVolumeControl(deviceID: UInt32) async -> Bool { false }
     func volumeScalar(deviceID: UInt32) async -> Float? { nil }

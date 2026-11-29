@@ -96,8 +96,9 @@ public actor Player {
     /// Тракт без потерь сам по себе: hog, точная частота, движок на выходе.
     /// Донесёт ли он биты конкретного файла — решает ещё `outputPrecision`.
     private var pathIsExact = false
-    /// Применённый физический формат выхода (после `selectDeepestFormat`).
-    private var outputPrecision: AudioDeviceController.OutputPrecision?
+    /// Применённые физические форматы выходных потоков (после
+    /// `selectDeepestFormat`).
+    private var outputPrecisions: [AudioDeviceController.OutputPrecision] = []
     /// Позиция из прошлого запуска: применяется к первому же старту и гасится.
     private var pendingSeek: TimeInterval?
 
@@ -449,11 +450,16 @@ public actor Player {
         // handler dies on NSException (IsFormatSampleRateAndChannelCountValid)
         // → SIGABRT. Bit-perfect through built-in speakers is fiction anyway —
         // the badge honestly shows Shared.
-        if config.exclusiveAccess, await !devices.isBuiltInDevice(deviceID: device.id) {
+        let builtIn = await devices.isBuiltInDevice(deviceID: device.id)
+        try checkCurrent(mine)
+        if config.exclusiveAccess, !builtIn {
             if hoggedDeviceID == device.id {
                 exclusive = true
             } else {
                 let wasDefault = (try? await devices.defaultOutputDevice())?.id == device.id
+                // Stop, успевший за эти ожидания, уже отпустил выход: устаревшая
+                // команда не должна заводить новое намерение захвата.
+                try checkCurrent(mine)
                 exclusive = await acquireHog(device.id)
                 if exclusive, wasDefault { await settleAfterHog(device.id, generation: mine) }
             }
@@ -497,8 +503,14 @@ public actor Player {
         }
         try checkCurrent(mine)
         let rateApplied = applied == plan.target
-        outputPrecision = try? await devices.outputPrecision(deviceID: device.id)
+        outputPrecisions = (try? await devices.outputPrecisions(deviceID: device.id)) ?? []
         try checkCurrent(mine)
+        // DoP-маркер живёт в старшем байте 24-битного слова: выход, который его
+        // не донесёт, играл бы пакеты шумом. Отказ, а не PCM-обход: частота
+        // выставлена под DoP, и конверсия в PCM ушла бы через ресемплинг.
+        if plan.usesDoP, !carries(.integer(24)) {
+            throw PlaybackError.dopTruncated(device: device.name)
+        }
         // Бейдж про выход верен, только если движок на нём и стоит.
         pathIsExact = exclusive && plan.exact && rateApplied && engine.outputDeviceID == device.id
 
@@ -815,8 +827,8 @@ public actor Player {
 
     /// Дойдут ли сэмплы источника до ЦАП без изменения битов. Сомнение — нет.
     private func carries(_ precision: AudioProbe.SamplePrecision?) -> Bool {
-        guard let precision, let outputPrecision else { return false }
-        return precision.survives(outputPrecision)
+        guard let precision, !outputPrecisions.isEmpty else { return false }
+        return outputPrecisions.allSatisfy { precision.survives($0) }
     }
 
     private func claimHog(_ device: UInt32?) -> UInt64 {

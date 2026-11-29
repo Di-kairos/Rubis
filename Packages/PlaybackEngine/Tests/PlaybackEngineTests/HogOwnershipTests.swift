@@ -52,10 +52,14 @@ private final class HogLedgerDevices: AudioDevicesProviding {
     let hogged = Mutex(false)
     let acquire = Gate()
     let unobserve = Gate()
+    let lookup = Gate()
 
     func defaultOutputDevice() async throws -> AudioDeviceController.DeviceInfo? { dac }
     func device(uid: String) async throws -> AudioDeviceController.DeviceInfo? { dac }
-    func isBuiltInDevice(deviceID: UInt32) async -> Bool { false }
+    func isBuiltInDevice(deviceID: UInt32) async -> Bool {
+        await lookup.pass()
+        return false
+    }
     func startHogging(deviceID: UInt32) async -> Bool {
         await acquire.pass()
         hogged.withLock { $0 = true }
@@ -70,8 +74,8 @@ private final class HogLedgerDevices: AudioDevicesProviding {
     func nominalSampleRate(deviceID: UInt32) async throws -> Double { 176400 }
     func setNominalSampleRate(deviceID: UInt32, rate: Double) async throws {}
     func selectDeepestFormat(deviceID: UInt32, rate: Double) async throws -> Bool { false }
-    func outputPrecision(deviceID: UInt32) async throws -> AudioDeviceController.OutputPrecision? {
-        .init(bits: 24, isFloat: false)
+    func outputPrecisions(deviceID: UInt32) async throws -> [AudioDeviceController.OutputPrecision] {
+        [.init(bits: 24, isFloat: false)]
     }
     func hasVolumeControl(deviceID: UInt32) async -> Bool { false }
     func volumeScalar(deviceID: UInt32) async -> Float? { nil }
@@ -131,6 +135,21 @@ struct HogOwnershipTests {
         await starting.value
 
         #expect(devices.hogged.withLock { $0 } == false, "остановленный плеер ЦАП не держит")
+    }
+
+    /// Второй круг аудита: Stop успел, пока старт ещё только спрашивал HAL об
+    /// устройстве, — устаревший старт не должен потом заводить захват.
+    @Test func stopBeforeTheAcquireStartsLeavesTheDacFree() async throws {
+        let (player, devices, items) = try rig()
+        devices.lookup.arm()
+        let starting = Task { await player.play(items: items, startAt: 0) }
+        await devices.lookup.waitUntilEntered()
+
+        await player.stop()
+        devices.lookup.open()
+        await starting.value
+
+        #expect(devices.hogged.withLock { $0 } == false, "устаревший старт ЦАП не захватил")
     }
 
     @Test func anOldReleaseDoesNotFreeTheNewCommandsHog() async throws {
