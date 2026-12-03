@@ -8,11 +8,12 @@ stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.9 (40)"
 head: "2ad0da5"
 tests: "318 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 113, Playback 75, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
-last_session: 25
+last_session: 26
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
-  - "Сессия 25 закрыта 2026-11-30 (MacBook): отчёт docs/sessions/progress-report-session25.md, kickoff SESSION_26_KICKOFF.md. Фокус 26: ЦАП-сессия (DSD128, 1.2–1.6, 9.3/9.4/9.6, 6a.5, бейдж после D-025), первый запуск на чистом аккаунте (6.4)"
+  - "Сессия 26 закрыта 2026-12-03 (MacBook), кода нет: отчёт docs/sessions/progress-report-session26.md, kickoff SESSION_27_KICKOFF.md. Фокус 27: 6.4 на чистом аккаунте (план a–h в kickoff, пользователя создаёт владелец), затем ЦАП-сессия (QX13 не был подключён)"
+  - "Сессия 25 закрыта 2026-11-30 (MacBook): отчёт docs/sessions/progress-report-session26.md, kickoff SESSION_26_KICKOFF.md. Фокус 26: ЦАП-сессия (DSD128, 1.2–1.6, 9.3/9.4/9.6, 6a.5, бейдж после D-025), первый запуск на чистом аккаунте (6.4)"
   - "Релиз 0.11.9 (40) опубликован 2026-11-29 (MacBook) из 2ad0da5: RUBIS_RELEASE=1 make-dmg, пакеты 318/318, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 e37dbb01…, 12644245 байт, appcast 2f530cd (item 40) сверен по живой ссылке. В нём: исправления аудита Codex S25 (d98532a, c883fd7, 4d3908d, d2ea5d3, a234d31, 32f4bd5, 6616f68, 08cde75, 928b2b4; D-025). Первая попытка сборки упала на заблокированном экране: notarytool не читает профиль rubis из связки ключей, пока Mac заблокирован. Живое автообновление 0.11.8 → 0.11.9 пройдено 2026-11-29 (About: 0.11.9 (40), скриншот владельца). SOAK=8 с новым детектором пройден 2026-11-29/30 (0 dropouts, 0 gaps, 0 overflows, 28800.61 s захвачено из 28800.36 s; чек-лист 1.7 ✅)"
   - "Релиз 0.11.8 (39) опубликован 2026-11-29 (MacBook) из 5e1a41c: RUBIS_RELEASE=1 make-dmg, пакеты 298/298, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 16ca05e9…, 12619641 байт, appcast bf6c825 (item 39) сверен по живой ссылке. В нём: сборник одной папкой — один альбом (dbb8b92, D-024). Не проверено: живое автообновление 0.11.7 → 0.11.8 и Untinted у владельца после Rescan"
   - "Сборник одной папкой без ALBUMARTIST/COMPILATION распадался на альбом на артиста (живьём на 0.11.7: Untinted — 11 альбомов по треку). dbb8b92: FolderAlbums в конце скана сводит такие куски в один (D-024). MusicLibrary 109/109; на копии живой базы Rescan дал 1 альбом Various Artists, 12 треков, альбомов 240 → 230, других слияний нет. В релизе 0.11.8"
@@ -50,7 +51,7 @@ links:
   handoff: HANDOFF.md
   releases: https://github.com/Di-kairos/rubis-releases
   latest_report: docs/sessions/progress-report-session25.md
-  latest_kickoff: docs/sessions/SESSION_26_KICKOFF.md
+  latest_kickoff: docs/sessions/SESSION_27_KICKOFF.md
   audit: AUDIT_PLAYER_2026-09-12.md
   audit_response: AUDIT_RESPONSE_2026-09-12.md
 ---
