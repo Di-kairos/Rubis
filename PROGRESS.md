@@ -12,6 +12,7 @@ last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Экосистема «Ковчег» с Offline Kit и Paranoid Tools (идея 2026-12-08, не решено): docs/ECOSYSTEM.md в offline-kit-app — ждёт решения Di-kairos"
   - "Сессия 27 закрыта 2026-12-07 (MacBook), кода нет: 6.4 закрыт решением владельца (2dbdb39). Отчёт docs/sessions/progress-report-session27.md, kickoff SESSION_28_KICKOFF.md. Фокус 28: ЦАП-сессия с QX13 — единственный блокер запуска"
   - "6.4 закрыт решением владельца 2026-12-05: плеер проверен у него на ноутбуке, нотаризация сверяется каждым релизом; чистый аккаунт не нужен. Остался блокер запуска — ЦАП-пункты (DSD128, 1.2–1.6, 9.3/9.4/9.6, 6a.5)"
   - "Сессия 26 закрыта 2026-12-03 (MacBook), кода нет: отчёт docs/sessions/progress-report-session27.md, kickoff SESSION_27_KICKOFF.md. Фокус 27: 6.4 на чистом аккаунте (план a–h в kickoff, пользователя создаёт владелец), затем ЦАП-сессия (QX13 не был подключён)"

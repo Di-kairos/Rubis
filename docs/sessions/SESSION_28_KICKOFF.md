@@ -26,3 +26,8 @@
 - App-тесты: `xcodebuild test -scheme Escapement -destination 'platform=macOS'
   -only-testing:EscapementTests`.
 - Граф — `graphify update "$PWD"` после единицы работы с кодом.
+
+## Экосистема «Ковчег» (идея 2026-12-08, не решено)
+Модель объединения Rubis + Offline Kit + Paranoid Tools — `/Volumes/X10 Pro/projects/offline-kit-app/docs/ECOSYSTEM.md`.
+Ждёт Di-kairos: принять модель; с чего начать (раздел «Ключі» в Offline Kit или GUI Paranoid на дизайн-систему Rubis);
+название зонтика и язык. Без решения в работу не берём.
