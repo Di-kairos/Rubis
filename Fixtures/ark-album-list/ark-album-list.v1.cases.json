@@ -1,17 +1,88 @@
 {
-  "note": "Общие входы и ожидаемые исходы для тестов Rubis (экспорт) и Offline Kit (импорт). Id — из установленного каталога offline-kit-app на 2026-12-09; при смене каталога обновлять здесь.",
+  "note": "\u041e\u0431\u0449\u0438\u0435 \u0432\u0445\u043e\u0434\u044b \u0438 \u043e\u0436\u0438\u0434\u0430\u0435\u043c\u044b\u0435 \u0438\u0441\u0445\u043e\u0434\u044b \u0434\u043b\u044f \u0442\u0435\u0441\u0442\u043e\u0432 Rubis (\u044d\u043a\u0441\u043f\u043e\u0440\u0442) \u0438 Offline Kit (\u0438\u043c\u043f\u043e\u0440\u0442). Id \u2014 \u0438\u0437 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u043e\u0433\u043e \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u0430 offline-kit-app \u043d\u0430 2026-12-09; \u043f\u0440\u0438 \u0441\u043c\u0435\u043d\u0435 \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0442\u044c \u0437\u0434\u0435\u0441\u044c.",
   "match": [
-    { "name": "exact", "album": { "artist": "Miles Davis", "title": "Kind of Blue", "year": 1959 }, "expect": { "found": ["Q283221"] } },
-    { "name": "case and punctuation", "album": { "artist": "miles  davis", "title": "Kind Of Blue!" }, "expect": { "found": ["Q283221"] } },
-    { "name": "cyrillic homoglyph does not match latin", "album": { "artist": "Miles Dаvis", "title": "Kind of Blue" }, "expect": { "missing": true } },
-    { "name": "bidi control rejected", "album": { "artist": "Miles Davis", "title": "Kind of Blue" }, "expect": { "missing": true } },
-    { "name": "alias", "album": { "artist": "Umm Kulthum", "title": "Enta Omri" }, "expect": { "found": ["ark:enta-omri"], "requiresAlias": true } },
-    { "name": "empty after normalization", "album": { "artist": "...", "title": "Kind of Blue" }, "expect": { "missing": true } }
+    {
+      "name": "exact",
+      "album": {
+        "artist": "Miles Davis",
+        "title": "Kind of Blue",
+        "year": 1959
+      },
+      "expect": {
+        "found": [
+          "Q283221"
+        ]
+      }
+    },
+    {
+      "name": "case and punctuation",
+      "album": {
+        "artist": "miles  davis",
+        "title": "Kind Of Blue!"
+      },
+      "expect": {
+        "found": [
+          "Q283221"
+        ]
+      }
+    },
+    {
+      "name": "cyrillic homoglyph does not match latin",
+      "album": {
+        "artist": "Miles D\u0430vis",
+        "title": "Kind of Blue"
+      },
+      "expect": {
+        "missing": true
+      }
+    },
+    {
+      "name": "bidi control rejected",
+      "album": {
+        "artist": "Miles Davis\u202e",
+        "title": "Kind of Blue"
+      },
+      "expect": {
+        "missing": true
+      }
+    },
+    {
+      "name": "alias",
+      "album": {
+        "artist": "Umm Kulthum",
+        "title": "Enta Omri"
+      },
+      "expect": {
+        "found": [
+          "ark:enta-omri"
+        ],
+        "requiresAlias": true
+      }
+    },
+    {
+      "name": "empty after normalization",
+      "album": {
+        "artist": "...",
+        "title": "Kind of Blue"
+      },
+      "expect": {
+        "missing": true
+      }
+    }
   ],
   "reject": [
-    { "name": "wrong version", "json": "{\"format\":\"ark-album-list\",\"version\":2,\"albums\":[]}" },
-    { "name": "duplicate keys", "json": "{\"format\":\"ark-album-list\",\"format\":\"x\",\"version\":1,\"albums\":[]}" },
-    { "name": "too deep", "json": "{\"format\":\"ark-album-list\",\"version\":1,\"albums\":[{\"artist\":{\"a\":{\"b\":{}}},\"title\":\"t\"}]}" }
+    {
+      "name": "wrong version",
+      "json": "{\"format\":\"ark-album-list\",\"version\":2,\"albums\":[]}"
+    },
+    {
+      "name": "duplicate keys",
+      "json": "{\"format\":\"ark-album-list\",\"format\":\"x\",\"version\":1,\"albums\":[]}"
+    },
+    {
+      "name": "too deep",
+      "json": "{\"format\":\"ark-album-list\",\"version\":1,\"albums\":[{\"artist\":{\"a\":{\"b\":{}}},\"title\":\"t\"}]}"
+    }
   ],
-  "todo": "Локализованная пара (uk/ru тег → тот же id), два кандидата → «Потрібно вибрати», повторный импорт, превышение пределов (генерируется в тесте) — добавить при реализации, сверив с каталогом."
+  "todo": "\u041b\u043e\u043a\u0430\u043b\u0438\u0437\u043e\u0432\u0430\u043d\u043d\u0430\u044f \u043f\u0430\u0440\u0430 (uk/ru \u0442\u0435\u0433 \u2192 \u0442\u043e\u0442 \u0436\u0435 id), \u0434\u0432\u0430 \u043a\u0430\u043d\u0434\u0438\u0434\u0430\u0442\u0430 \u2192 \u00ab\u041f\u043e\u0442\u0440\u0456\u0431\u043d\u043e \u0432\u0438\u0431\u0440\u0430\u0442\u0438\u00bb, \u043f\u043e\u0432\u0442\u043e\u0440\u043d\u044b\u0439 \u0438\u043c\u043f\u043e\u0440\u0442, \u043f\u0440\u0435\u0432\u044b\u0448\u0435\u043d\u0438\u0435 \u043f\u0440\u0435\u0434\u0435\u043b\u043e\u0432 (\u0433\u0435\u043d\u0435\u0440\u0438\u0440\u0443\u0435\u0442\u0441\u044f \u0432 \u0442\u0435\u0441\u0442\u0435) \u2014 \u0434\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u043f\u0440\u0438 \u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438, \u0441\u0432\u0435\u0440\u0438\u0432 \u0441 \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u043e\u043c."
 }
