@@ -193,6 +193,7 @@ struct PlaylistsView: View {
                 }
             }
             .listStyle(.plain)
+            .selectionFollowsPlaying($trackSelection, env: env)
             .scrollContentBackground(.hidden)
             .background(DS.Color.bgBase)
             // Двойной клик и меню — на уровне списка, как в Tracks: жест на

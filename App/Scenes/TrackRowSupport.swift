@@ -108,3 +108,26 @@ struct QueueMenuItems: View {
         }
     }
 }
+
+extension Set where Element == Int64 {
+    /// Выделение, которое идёт за играющим треком (S28): подсветка
+    /// застревала на первом включённом треке, пока ромб уходил дальше. Идёт
+    /// только выделение ровно из прежнего играющего трека — ручной выбор
+    /// строк не трогаем. nil — оставить как есть.
+    func followingPlay(from old: Int64?, to new: Int64?) -> Set<Int64>? {
+        guard let old, let new, old != new, self == [old] else { return nil }
+        return [new]
+    }
+}
+
+extension View {
+    /// Подключает `followingPlay` к списку с выделением.
+    func selectionFollowsPlaying(_ selection: Binding<Set<Int64>>, env: AppEnvironment) -> some View
+    {
+        onChange(of: env.currentTrack?.id) { old, new in
+            if let next = selection.wrappedValue.followingPlay(from: old, to: new) {
+                selection.wrappedValue = next
+            }
+        }
+    }
+}

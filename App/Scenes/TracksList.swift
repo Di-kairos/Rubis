@@ -121,6 +121,7 @@ struct TracksList: View {
             play(from: ids.compactMap { positions[$0] }.min())
         }
         .listStyle(.plain)
+        .selectionFollowsPlaying($selection, env: env)
         .scrollContentBackground(.hidden)
         // Return играет с верхней выделенной строки.
         .onKeyPress(.return) {

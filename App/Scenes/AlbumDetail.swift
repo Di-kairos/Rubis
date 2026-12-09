@@ -102,6 +102,7 @@ struct AlbumDetail: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .selectionFollowsPlaying($selection, env: env)
         // Двойной клик и меню — на уровне списка, как в Tracks: жест на строке
         // съедал одиночные клики, и выделение мышью не работало. Меню по строке
         // вне выделения получает только её (поведение Finder).
