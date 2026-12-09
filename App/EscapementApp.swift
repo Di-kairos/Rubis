@@ -113,6 +113,9 @@ struct EscapementApp: App {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.updater.checkForUpdates() }
             }
+            CommandGroup(after: .importExport) {
+                Button("Export Albums for Ark…") { ArkExport.run(env: env) }
+            }
             CommandGroup(after: .toolbar) {
                 // Пункты без модификаторов гасим на время набора текста —
                 // иначе меню съедает пробел и стрелки до текстового поля.
