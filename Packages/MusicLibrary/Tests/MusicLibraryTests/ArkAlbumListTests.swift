@@ -108,6 +108,10 @@ struct ArkAlbumListTests {
                 Album(title: "No Artist", sortTitle: "no artist"),
                 Album(title: "Blank Artist", sortTitle: "", artistId: 2),
                 Album(title: String(repeating: "é", count: 301), sortTitle: "", artistId: 1),
+                // Тег альбомного артиста длиннее предела — пропуск, не Artist.name.
+                Album(
+                    title: "Too Long", sortTitle: "", artistId: 1,
+                    albumArtist: String(repeating: "x", count: 301)),
                 // Пустой альбомный артист — берётся Artist.name.
                 Album(
                     title: " Pastel Blues\n", sortTitle: "", artistId: 1, albumArtist: " ",
@@ -116,11 +120,32 @@ struct ArkAlbumListTests {
                     title: String(repeating: "é", count: 300), sortTitle: "", artistId: 1, year: 999
                 ),
             ], artistNames: names)
-        #expect(result.skipped == 4)
+        #expect(result.skipped == 5)
         #expect(result.entries.map(\.artist) == ["Nina Simone", "Nina Simone"])
         #expect(result.entries[0].title == "Pastel Blues")
         #expect(result.entries[0].year == 1965)
         #expect(result.entries[1].year == nil)  // 999 вне контракта — «неизвестно»
+    }
+
+    /// Случай из общего cases.json: bidi-символ — альбом не уходит в файл.
+    @Test func bidiCasesFromContractAreSkipped() throws {
+        let cases = try json(
+            Data(contentsOf: Self.fixtures.appendingPathComponent("ark-album-list.v1.cases.json")))
+        let match = try #require(cases["match"] as? [NSDictionary])
+        let bidi = try #require(
+            match.first { $0["name"] as? String == "bidi control rejected" }?["album"]
+                as? NSDictionary)
+        let artist = try #require(bidi["artist"] as? String)
+        #expect(artist.unicodeScalars.contains("\u{202E}"))
+        let result = ArkAlbumList.select(
+            albums: [
+                Album(
+                    title: try #require(bidi["title"] as? String), sortTitle: "",
+                    albumArtist: artist),
+                Album(title: "Kind of Blue\u{2066}", sortTitle: "", albumArtist: "Miles Davis"),
+            ], artistNames: [:])
+        #expect(result.entries.isEmpty)
+        #expect(result.skipped == 2)
     }
 
     @Test func duplicatesCollapseAfterNFC() throws {

@@ -13,10 +13,11 @@
       "maxItems": 20000,
       "items": {
         "type": "object",
+        "$comment": "artist и title ≤ 300 grapheme clusters после NFC (docs/ECOSYSTEM.md «Связка 2»). maxLength JSON Schema считает кодовые точки и здесь не ставится: проверяют экспорт и импорт.",
         "required": ["artist", "title"],
         "properties": {
-          "artist": { "type": "string", "minLength": 1, "maxLength": 300 },
-          "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "artist": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
           "year": { "type": ["integer", "null"], "minimum": 1000, "maximum": 2100 }
         }
       }

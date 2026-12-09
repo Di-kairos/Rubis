@@ -31,7 +31,8 @@ public enum ArkAlbumList {
     public struct Selection: Equatable, Sendable {
         /// Без дублей, отсортировано по артисту, названию, году.
         public let entries: [Entry]
-        /// Альбомы без названия или артиста (или длиннее предела контракта).
+        /// Альбомы без названия или артиста, длиннее предела контракта или с
+        /// управляющими символами направления текста.
         public let skipped: Int
     }
 
@@ -52,9 +53,11 @@ public enum ArkAlbumList {
         var entries: [Entry] = []
         var skipped = 0
         for album in albums {
-            let fromArtist = album.artistId.flatMap { artistNames[$0] }
+            // Artist.name — только если тега альбомного артиста нет; негодный
+            // тег пропускает альбом, а не подменяет артиста.
+            let tag = album.albumArtist.flatMap { isBlank($0) ? nil : $0 }
             guard let title = clean(album.title),
-                let artist = clean(album.albumArtist) ?? clean(fromArtist)
+                let artist = clean(tag ?? album.artistId.flatMap { artistNames[$0] })
             else {
                 skipped += 1
                 continue
@@ -86,14 +89,26 @@ public enum ArkAlbumList {
         let version: Int
     }
 
-    /// NFC, без крайних пробелов; пустое или длиннее предела — `nil`.
+    /// NFC, без крайних пробелов; пустое, длиннее предела или с bidi-символами — `nil`.
     static func clean(_ raw: String?) -> String? {
         guard let raw else { return nil }
         let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             .precomposedStringWithCanonicalMapping
         // `count` — графемные кластеры, как считает контракт.
-        guard !value.isEmpty, value.count <= maxStringLength else { return nil }
+        guard !value.isEmpty, value.count <= maxStringLength,
+            !value.unicodeScalars.contains(where: isBidiControl)
+        else { return nil }
         return value
+    }
+
+    private static func isBlank(_ s: String) -> Bool {
+        s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// U+202A–202E, U+2066–2069: импорт ковчега отвергает их, а в окне
+    /// просмотра они переворачивают текст — владелец увидел бы не то, что в файле.
+    private static func isBidiControl(_ s: Unicode.Scalar) -> Bool {
+        (0x202A...0x202E).contains(s.value) || (0x2066...0x2069).contains(s.value)
     }
 
     /// Сравнение строк Swift не зависит от локали Mac: один и тот же

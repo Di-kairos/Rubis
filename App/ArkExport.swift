@@ -66,7 +66,7 @@ enum ArkExport {
         case .tooManyAlbums(let count):
             return "\(count) albums — the Ark accepts at most \(ArkAlbumList.maxAlbums)."
         case .fileTooLarge(let bytes):
-            return "The file would be \(bytes / 1_048_576) MB — the Ark accepts at most 8 MB."
+            return "The file would be \(bytes) bytes — the Ark accepts at most \(ArkAlbumList.maxFileBytes)."
         case nil:
             return error.localizedDescription
         }
@@ -89,7 +89,8 @@ struct ArkExportList: View {
             LazyVStack(alignment: .leading, spacing: DS.Space.xs) {
                 ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.sm) {
-                        DSText("\(entry.artist) — \(entry.title)", style: .body, lines: 1)
+                        // Без обрезки: имя в конце длинного тега должно быть видно.
+                        DSText("\(entry.artist) — \(entry.title)", style: .body, lines: .max)
                         Spacer()
                         DSText(
                             entry.year.map(String.init) ?? "", style: .numeric,
