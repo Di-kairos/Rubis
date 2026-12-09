@@ -1,0 +1,9 @@
+{
+  "albums": [
+    { "artist": "Miles Davis", "title": "Kind of Blue", "year": 1959 },
+    { "artist": "Umm Kulthum", "title": "Enta Omri", "year": 1964 }
+  ],
+  "format": "ark-album-list",
+  "generator": "Rubis",
+  "version": 1
+}

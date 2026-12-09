@@ -17,7 +17,8 @@ DerivedData/
 
 # Runtime artifacts
 library.sqlite*
-Fixtures/
+Fixtures/*
+!Fixtures/ark-album-list/
 *.log
 graphify-out/
 tri-mozga-out/

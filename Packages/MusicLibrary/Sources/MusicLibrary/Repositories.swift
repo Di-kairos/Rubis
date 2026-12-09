@@ -362,6 +362,23 @@ public struct AlbumRepository: Sendable {
         }
     }
 
+    /// Альбомы, у которых есть хотя бы один трек из включённого локального
+    /// источника, найденный последним сканированием (экспорт для ковчега,
+    /// D-026). Серверные и потерянные треки альбом сюда не приводят.
+    public func withAvailableLocalTracks() throws -> [Album] {
+        try db.reader.read {
+            try Album.fetchAll(
+                $0,
+                sql: """
+                    SELECT * FROM album WHERE id IN (
+                        SELECT track.album_id FROM track
+                        JOIN source ON source.id = track.source_id
+                        WHERE source.kind = 'local' AND source.enabled AND NOT track.unavailable
+                    )
+                    """)
+        }
+    }
+
     /// Альбомы по свежести добавления треков (раздел Recently Added).
     public func recentlyAdded(limit: Int = 60) throws -> [Album] {
         try db.reader.read {

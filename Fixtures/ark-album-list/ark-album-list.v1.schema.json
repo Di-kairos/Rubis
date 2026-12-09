@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ark-album-list.v1",
+  "title": "ark-album-list v1",
+  "type": "object",
+  "required": ["format", "version", "albums"],
+  "properties": {
+    "format": { "const": "ark-album-list" },
+    "version": { "const": 1 },
+    "generator": { "type": "string", "maxLength": 300 },
+    "albums": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "required": ["artist", "title"],
+        "properties": {
+          "artist": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "year": { "type": ["integer", "null"], "minimum": 1000, "maximum": 2100 }
+        }
+      }
+    }
+  }
+}

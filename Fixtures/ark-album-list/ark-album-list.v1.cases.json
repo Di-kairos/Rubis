@@ -1,0 +1,17 @@
+{
+  "note": "Общие входы и ожидаемые исходы для тестов Rubis (экспорт) и Offline Kit (импорт). Id — из установленного каталога offline-kit-app на 2026-12-09; при смене каталога обновлять здесь.",
+  "match": [
+    { "name": "exact", "album": { "artist": "Miles Davis", "title": "Kind of Blue", "year": 1959 }, "expect": { "found": ["Q283221"] } },
+    { "name": "case and punctuation", "album": { "artist": "miles  davis", "title": "Kind Of Blue!" }, "expect": { "found": ["Q283221"] } },
+    { "name": "cyrillic homoglyph does not match latin", "album": { "artist": "Miles Dаvis", "title": "Kind of Blue" }, "expect": { "missing": true } },
+    { "name": "bidi control rejected", "album": { "artist": "Miles Davis", "title": "Kind of Blue" }, "expect": { "missing": true } },
+    { "name": "alias", "album": { "artist": "Umm Kulthum", "title": "Enta Omri" }, "expect": { "found": ["ark:enta-omri"], "requiresAlias": true } },
+    { "name": "empty after normalization", "album": { "artist": "...", "title": "Kind of Blue" }, "expect": { "missing": true } }
+  ],
+  "reject": [
+    { "name": "wrong version", "json": "{\"format\":\"ark-album-list\",\"version\":2,\"albums\":[]}" },
+    { "name": "duplicate keys", "json": "{\"format\":\"ark-album-list\",\"format\":\"x\",\"version\":1,\"albums\":[]}" },
+    { "name": "too deep", "json": "{\"format\":\"ark-album-list\",\"version\":1,\"albums\":[{\"artist\":{\"a\":{\"b\":{}}},\"title\":\"t\"}]}" }
+  ],
+  "todo": "Локализованная пара (uk/ru тег → тот же id), два кандидата → «Потрібно вибрати», повторный импорт, превышение пределов (генерируется в тесте) — добавить при реализации, сверив с каталогом."
+}
