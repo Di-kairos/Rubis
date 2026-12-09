@@ -6,13 +6,13 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.9 (40)"
-head: "ff6d876"
+head: "8329e13"
 tests: "324 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 119, Playback 75, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
-  - "Связка 2 ковчега (ark-hub D-006, D-026): экспорт File → Export Albums for Ark… — 8b4bcab (ArkAlbumList + тесты 6/6), 63a9017 (меню, просмотр, NSSavePanel). Логика на копии живой БД (MacBook, 2026-12-09): 241 альбом → 239 в файле, 24951 байт, 13 без года, сортировка верна; пропущен 1 — «Seven Days Of Falling» (у треков нет тега артиста), не вошёл 1 — пустой альбом без треков (id 76, мусор в базе). Осталось глазами владельца: окно просмотра и NSSavePanel на Debug-сборке. Не в релизе. Кейсы bidi/гомоглиф в копии контракта восстановлены (ff6d876, ark-hub a00c1d7)"
+  - "Связка 2 ковчега (ark-hub D-006, D-026): экспорт File → Export Albums for Ark… — 8b4bcab (ArkAlbumList + тесты 6/6), 63a9017 (меню, просмотр, NSSavePanel), 8329e13 — правки по ревью Codex (bidi-теги и длинный albumArtist пропускаются, просмотр без обрезки; ArkAlbumList 7/7; Codex Approve). Логика на копии живой БД (MacBook, 2026-12-09): 241 альбом → 239 в файле, 24951 байт, 13 без года, сортировка верна; пропущен 1 — «Seven Days Of Falling» (у треков нет тега артиста), не вошёл 1 — пустой альбом без треков (id 76, мусор в базе). Осталось глазами владельца: окно просмотра и NSSavePanel на Debug-сборке. Не в релизе. Кейсы bidi/гомоглиф в копии контракта восстановлены (ff6d876, ark-hub a00c1d7)"
   - "Экосистема «Ковчег»: хаб — ../ark-hub (docs/ECOSYSTEM.md); первая связка «Ключі» в Offline Kit ждёт утверждения шаблона Di-kairos"
   - "Сессия 27 закрыта 2026-12-07 (MacBook), кода нет: 6.4 закрыт решением владельца (2dbdb39). Отчёт docs/sessions/progress-report-session27.md, kickoff SESSION_28_KICKOFF.md. Фокус 28: ЦАП-сессия с QX13 — единственный блокер запуска"
   - "6.4 закрыт решением владельца 2026-12-05: плеер проверен у него на ноутбуке, нотаризация сверяется каждым релизом; чистый аккаунт не нужен. Остался блокер запуска — ЦАП-пункты (DSD128, 1.2–1.6, 9.3/9.4/9.6, 6a.5)"
