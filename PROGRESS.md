@@ -65,7 +65,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`3e8df29`](https://github.com/Di-kairos/Rubis/commit/3e8df29) —
+Текущий HEAD: [`461dcf5`](https://github.com/Di-kairos/Rubis/commit/461dcf5) —
+`feat(app): Stop command (⌘.) that releases the DAC (D-029)` (2026-12-09, MacBook; EscapementTests 24/24; не в релизе). Перед ним [`3e8df29`](https://github.com/Di-kairos/Rubis/commit/3e8df29) —
 `fix(playback): refuse DSD128+ without DoP and fail on aborted decoding (D-027)` (2026-12-09, MacBook; живой баг ЦАП-сессии S28: DSD128 без DoP висел «играет 0:00»; PlaybackEngine 78/78, audio-verify 24/24, EscapementTests 24/24; не в релизе). Перед ним [`ff6d876`](https://github.com/Di-kairos/Rubis/commit/ff6d876) —
 `test(fixtures): restore homoglyph and bidi chars in ark cases (ark-hub a00c1d7)` (2026-12-09; копия cases.json ASCII-only с \u-экранированием). Перед ним [`63a9017`](https://github.com/Di-kairos/Rubis/commit/63a9017) —
 `feat(app): File → Export Albums for Ark… with preview (D-026)` (2026-12-09, Mac Mini; связка 2 ковчега, ark-hub D-006; пакеты 324/324, EscapementTests 24/24; живьём не проверено, не в релизе). Перед ним [`8b4bcab`](https://github.com/Di-kairos/Rubis/commit/8b4bcab) — `feat(library): ark-album-list v1 export (ark-hub D-006)`. Перед ними [`2ad0da5`](https://github.com/Di-kairos/Rubis/commit/2ad0da5) —
