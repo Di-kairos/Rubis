@@ -176,6 +176,34 @@ struct DSD256Tests {
         #expect(error == PlaybackError.decodingFailed("broken"))
     }
 
+    /// Живой баг S28: Play после выдернутого ЦАПа шёл с начала, а не с 1:04.
+    /// Seek движка сразу после `play` молча не срабатывает, пока декодер не
+    /// стал активным; двойник это и изображает — `seek` у него всегда false.
+    @Test func startFromAnOffsetSeeksTheDecoderBeforePlay() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("resume-\(UUID().uuidString).wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2))
+        do {
+            let file = try AVAudioFile(forWriting: url, settings: format.settings)
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 44_100))
+            buffer.frameLength = 44_100
+            try file.write(from: buffer)
+        }
+        let engine = DelegateCapturingEngine()
+        let player = Player(
+            devices: DoPDevices(), configuration: AudioConfiguration(), engine: engine)
+        let track = Track(
+            id: 1, sourceId: "s", relativePath: url.lastPathComponent, title: "Train",
+            duration: 1, codec: "wav", sampleRate: 44_100)
+
+        await player.restore(items: [PlaybackItem(track: track, url: url)], at: 0, offset: 0.5)
+        await player.togglePlayPause()
+
+        let decoder = try #require(engine.played)
+        #expect(decoder.position == 22_050)
+    }
+
     /// Аудит Codex S25: целое обходило Float32 при любой ширине, и при выборе
     /// из int16 и Float32 побеждал int16 — урезая 24-бит PCM и DoP.
     @Test func float32BeatsANarrowerInteger() throws {
@@ -307,7 +335,7 @@ private final class DelegateCapturingEngine: PlaybackEngineDriving, @unchecked S
     @discardableResult func pause() -> Bool { true }
     @discardableResult func resume() -> Bool { true }
     func stop() {}
-    @discardableResult func seek(time: TimeInterval) -> Bool { true }
+    @discardableResult func seek(time: TimeInterval) -> Bool { false }
     func setOutputDeviceID(_ id: AudioObjectID) throws {}
     func install(delegate: AnyObject?) { self.delegate = delegate }
 }

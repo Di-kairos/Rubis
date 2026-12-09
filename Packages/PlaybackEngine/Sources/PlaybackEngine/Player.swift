@@ -387,9 +387,9 @@ public actor Player {
             let source = try openSource(for: item)
             try await prepareDevice(for: source.probe, generation: mine)
             let decoder = try finishDecoder(source)
+            if let offset { try Self.preseek(decoder, to: offset) }
             currentDecoderID = ObjectIdentifier(decoder as AnyObject)
             try engine.play(decoder)
-            if let offset { _ = engine.seek(time: offset) }
             state = .playing(item.track)
             await armGapless()
         } catch is Superseded {
@@ -670,6 +670,18 @@ public actor Player {
                 sampleRate: format.sampleRate, bitDepth: AudioProbe.bitDepth(of: decoder),
                 channels: Int(format.channelCount), isDSD: false,
                 precision: AudioProbe.precision(of: decoder)))
+    }
+
+    /// Позиция ставится в самом декодере до `play`: SFB начинает с его
+    /// `position`, а seek движка сразу после `play` молча не срабатывает, пока
+    /// декодер не стал активным (S28: Play после выдернутого ЦАПа шёл с нуля).
+    private static func preseek(_ decoder: any PCMDecoding, to offset: TimeInterval) throws {
+        if !decoder.isOpen { try decoder.open() }
+        guard decoder.supportsSeeking else { return }
+        let frame = AVAudioFramePosition(offset * decoder.processingFormat.sampleRate)
+        let length = decoder.length
+        guard frame > 0, length == unknownFrameLength || frame < length else { return }
+        try decoder.seek(to: frame)
     }
 
     /// Достраивает цепочку по плану: plain PCM, DoP passthrough, or DSD→PCM.
