@@ -1,7 +1,7 @@
 ---
 project: Rubis
 working_title: Rubis Music
-ecosystem: standalone
+ecosystem: ark (hub ../ark-hub)
 repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
