@@ -7,7 +7,7 @@ status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.9 (40)"
 head: "8329e13"
-tests: "327 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 119, Playback 78, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
+tests: "328 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 119, Playback 79, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
@@ -65,7 +65,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`461dcf5`](https://github.com/Di-kairos/Rubis/commit/461dcf5) —
+Текущий HEAD: [`e38cf03`](https://github.com/Di-kairos/Rubis/commit/e38cf03) —
+`fix(playback): seek the decoder before play so resume keeps its position` (2026-12-09, MacBook; живой баг S28: Play после выдернутого QX13 шёл с нуля; PlaybackEngine 79/79, audio-verify 24/24; не в релизе). Перед ним [`461dcf5`](https://github.com/Di-kairos/Rubis/commit/461dcf5) —
 `feat(app): Stop command (⌘.) that releases the DAC (D-029)` (2026-12-09, MacBook; EscapementTests 24/24; не в релизе). Перед ним [`3e8df29`](https://github.com/Di-kairos/Rubis/commit/3e8df29) —
 `fix(playback): refuse DSD128+ without DoP and fail on aborted decoding (D-027)` (2026-12-09, MacBook; живой баг ЦАП-сессии S28: DSD128 без DoP висел «играет 0:00»; PlaybackEngine 78/78, audio-verify 24/24, EscapementTests 24/24; не в релизе). Перед ним [`ff6d876`](https://github.com/Di-kairos/Rubis/commit/ff6d876) —
 `test(fixtures): restore homoglyph and bidi chars in ark cases (ark-hub a00c1d7)` (2026-12-09; копия cases.json ASCII-only с \u-экранированием). Перед ним [`63a9017`](https://github.com/Di-kairos/Rubis/commit/63a9017) —
