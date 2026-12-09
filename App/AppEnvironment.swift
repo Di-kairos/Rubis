@@ -441,7 +441,7 @@ final class AppEnvironment {
     func togglePlayPause() {
         switch playbackState {
         case .loading:
-            cancelLoading()
+            stop()
         case .failed:
             retryCurrent()
         default:
@@ -461,9 +461,9 @@ final class AppEnvironment {
         }
     }
 
-    /// Play во время загрузки — «Cancel», как в Music.app: загрузка обесценена,
-    /// плеер остановлен, экран не висит на «Loading…» (#28).
-    func cancelLoading() {
+    /// Stop (⌘., как в Music.app): плеер остановлен, ЦАП отпущен — пауза его
+    /// держит. Им же Play во время загрузки становится «Cancel» (#28).
+    func stop() {
         transport.invalidate()
         Task {
             await player.stop()

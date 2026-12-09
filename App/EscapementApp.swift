@@ -122,6 +122,8 @@ struct EscapementApp: App {
                 Button("Play/Pause") { env.togglePlayPause() }
                     .keyboardShortcut(.space, modifiers: [])
                     .disabled(env.isEditingText)
+                Button("Stop") { env.stop() }
+                    .keyboardShortcut(".", modifiers: [.command])
                 Button("Next Track") { env.next() }
                     .keyboardShortcut(.rightArrow, modifiers: [.command])
                 Button("Previous Track") { env.previous() }
