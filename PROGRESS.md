@@ -7,11 +7,12 @@ status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.9 (40)"
 head: "8329e13"
-tests: "324 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 119, Playback 75, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
+tests: "327 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 119, Playback 78, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "ЦАП-сессия S28 идёт (MacBook, QX13): DSD128 без DoP висел «играет 0:00» → 3e8df29 (D-027), не в релизе. На 0.11.9 DSD128 играть только с галкой DoP. Остальные ЦАП-пункты — по ходу сессии"
   - "Связка 2 ковчега (ark-hub D-006, D-026): экспорт File → Export Albums for Ark… — 8b4bcab (ArkAlbumList + тесты 6/6), 63a9017 (меню, просмотр, NSSavePanel), 8329e13 — правки по ревью Codex (bidi-теги и длинный albumArtist пропускаются, просмотр без обрезки; ArkAlbumList 7/7; Codex Approve). Логика на копии живой БД (MacBook, 2026-12-09): 241 альбом → 239 в файле, 24951 байт, 13 без года, сортировка верна; пропущен 1 — «Seven Days Of Falling» (у треков нет тега артиста), не вошёл 1 — пустой альбом без треков (id 76, мусор в базе). Осталось глазами владельца: окно просмотра и NSSavePanel на Debug-сборке. Не в релизе. Кейсы bidi/гомоглиф в копии контракта восстановлены (ff6d876, ark-hub a00c1d7)"
   - "Экосистема «Ковчег»: хаб — ../ark-hub (docs/ECOSYSTEM.md); первая связка «Ключі» в Offline Kit ждёт утверждения шаблона Di-kairos"
   - "Сессия 27 закрыта 2026-12-07 (MacBook), кода нет: 6.4 закрыт решением владельца (2dbdb39). Отчёт docs/sessions/progress-report-session27.md, kickoff SESSION_28_KICKOFF.md. Фокус 28: ЦАП-сессия с QX13 — единственный блокер запуска"
@@ -64,7 +65,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`ff6d876`](https://github.com/Di-kairos/Rubis/commit/ff6d876) —
+Текущий HEAD: [`3e8df29`](https://github.com/Di-kairos/Rubis/commit/3e8df29) —
+`fix(playback): refuse DSD128+ without DoP and fail on aborted decoding (D-027)` (2026-12-09, MacBook; живой баг ЦАП-сессии S28: DSD128 без DoP висел «играет 0:00»; PlaybackEngine 78/78, audio-verify 24/24, EscapementTests 24/24; не в релизе). Перед ним [`ff6d876`](https://github.com/Di-kairos/Rubis/commit/ff6d876) —
 `test(fixtures): restore homoglyph and bidi chars in ark cases (ark-hub a00c1d7)` (2026-12-09; копия cases.json ASCII-only с \u-экранированием). Перед ним [`63a9017`](https://github.com/Di-kairos/Rubis/commit/63a9017) —
 `feat(app): File → Export Albums for Ark… with preview (D-026)` (2026-12-09, Mac Mini; связка 2 ковчега, ark-hub D-006; пакеты 324/324, EscapementTests 24/24; живьём не проверено, не в релизе). Перед ним [`8b4bcab`](https://github.com/Di-kairos/Rubis/commit/8b4bcab) — `feat(library): ark-album-list v1 export (ark-hub D-006)`. Перед ними [`2ad0da5`](https://github.com/Di-kairos/Rubis/commit/2ad0da5) —
 `chore(release): version 0.11.9 (40)`. Выпущена **0.11.9** (build 40)
