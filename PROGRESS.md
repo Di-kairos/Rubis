@@ -6,13 +6,13 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.9 (40)"
-head: "63a9017"
+head: "ff6d876"
 tests: "324 passed in 5 packages (DesignSystem 9, Core 77, MusicLibrary 119, Playback 75, Subsonic 44) + EscapementTests 24/24; app Debug without warnings (Xcode 27)"
 last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
-  - "Связка 2 ковчега (ark-hub D-006, D-026): экспорт File → Export Albums for Ark… — 8b4bcab (ArkAlbumList + тесты 6/6), 63a9017 (меню, просмотр, NSSavePanel). Живьём не проверено: пройти экспорт на реальной библиотеке, глазами сверить список и файл. Не в релизе. В кейсах контракта «bidi control rejected» нет управляющего символа — поправить в ark-hub"
+  - "Связка 2 ковчега (ark-hub D-006, D-026): экспорт File → Export Albums for Ark… — 8b4bcab (ArkAlbumList + тесты 6/6), 63a9017 (меню, просмотр, NSSavePanel). Живьём не проверено: пройти экспорт на реальной библиотеке, глазами сверить список и файл. Не в релизе. Кейсы bidi/гомоглиф в копии контракта восстановлены (ff6d876, ark-hub a00c1d7)"
   - "Экосистема «Ковчег»: хаб — ../ark-hub (docs/ECOSYSTEM.md); первая связка «Ключі» в Offline Kit ждёт утверждения шаблона Di-kairos"
   - "Сессия 27 закрыта 2026-12-07 (MacBook), кода нет: 6.4 закрыт решением владельца (2dbdb39). Отчёт docs/sessions/progress-report-session27.md, kickoff SESSION_28_KICKOFF.md. Фокус 28: ЦАП-сессия с QX13 — единственный блокер запуска"
   - "6.4 закрыт решением владельца 2026-12-05: плеер проверен у него на ноутбуке, нотаризация сверяется каждым релизом; чистый аккаунт не нужен. Остался блокер запуска — ЦАП-пункты (DSD128, 1.2–1.6, 9.3/9.4/9.6, 6a.5)"
@@ -64,7 +64,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`63a9017`](https://github.com/Di-kairos/Rubis/commit/63a9017) —
+Текущий HEAD: [`ff6d876`](https://github.com/Di-kairos/Rubis/commit/ff6d876) —
+`test(fixtures): restore homoglyph and bidi chars in ark cases (ark-hub a00c1d7)` (2026-12-09; копия cases.json ASCII-only с \u-экранированием). Перед ним [`63a9017`](https://github.com/Di-kairos/Rubis/commit/63a9017) —
 `feat(app): File → Export Albums for Ark… with preview (D-026)` (2026-12-09, Mac Mini; связка 2 ковчега, ark-hub D-006; пакеты 324/324, EscapementTests 24/24; живьём не проверено, не в релизе). Перед ним [`8b4bcab`](https://github.com/Di-kairos/Rubis/commit/8b4bcab) — `feat(library): ark-album-list v1 export (ark-hub D-006)`. Перед ними [`2ad0da5`](https://github.com/Di-kairos/Rubis/commit/2ad0da5) —
 `chore(release): version 0.11.9 (40)`. Выпущена **0.11.9** (build 40)
 2026-11-29 с MacBook: нотаризация Accepted, Gatekeeper на скачанном образе —
