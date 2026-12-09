@@ -588,6 +588,15 @@ public actor Player {
             if dopAllowed {
                 return RatePlan(target: dopRate, exact: true, isDSD: true, usesDoP: true)
             }
+            // Конверсия SFBAudioEngine — только DSD64 (8:1); DSD128+ она не
+            // откроет, и плеер стоял бы на «играет 0:00» (S28, QX13). Отказ —
+            // до смены частоты ЦАП.
+            // ponytail: своя децимация DSD128/256 → PCM, если понадобится
+            // DSD на ЦАПе без DoP.
+            if source.sampleRate != 2_822_400 {
+                throw PlaybackError.dsdNeedsDoP(
+                    dsd: Int((source.sampleRate / 44_100).rounded()), device: device.name)
+            }
             // Conversion path: DSD → PCM 24/176.4 (SPEC §4.2.6), never bit-perfect.
             switch SampleRatePolicy.choose(
                 source: 176400, available: available, fallback: config.rateFallback)
@@ -873,6 +882,7 @@ public actor Player {
         case renderingComplete(ObjectIdentifier)
         case endOfAudio
         case error(String)
+        case decodingAborted(ObjectIdentifier, String)
     }
 
     private func installBridgeIfNeeded() {
@@ -929,6 +939,11 @@ public actor Player {
                 guard mine == generation else { return }
                 await stop()
             }
+        case .decodingAborted(let decoderID, let message):
+            // Заряженный на стык следующий трек не гасит текущий: до него
+            // дойдёт очередь, и он откажет уже как текущий.
+            guard decoderID == currentDecoderID, queue.indices.contains(index) else { return }
+            await fail(queue[index].track, with: .decodingFailed(message), generation: generation)
         case .error(let message):
             if queue.indices.contains(index) {
                 await fail(
@@ -970,6 +985,15 @@ public actor Player {
 
         func audioPlayerEndOfAudio(_ audioPlayer: AudioPlayer) {
             onEvent(.endOfAudio)
+        }
+
+        /// Декодер, не открывшийся или упавший в потоке декодирования, SFB
+        /// сообщает здесь, а не в `encounteredError`.
+        func audioPlayer(
+            _ audioPlayer: AudioPlayer, decodingAborted decoder: any PCMDecoding,
+            error: any Error, framesRendered: AVAudioFramePosition
+        ) {
+            onEvent(.decodingAborted(ObjectIdentifier(decoder as AnyObject), error.localizedDescription))
         }
 
         func audioPlayer(_ audioPlayer: AudioPlayer, encounteredError error: any Error) {

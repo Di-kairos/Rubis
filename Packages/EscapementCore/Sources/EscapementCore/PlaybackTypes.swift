@@ -21,6 +21,9 @@ public enum PlaybackError: Error, Sendable, Equatable, LocalizedError {
     /// Устройство приняло частоту DoP, но не 24-битный формат: маркеры
     /// пакетов дошли бы до ЦАП урезанными, и он играл бы шум.
     case dopTruncated(device: String)
+    /// PCM-конверсия DSD (SFBAudioEngine) умеет только DSD64: DSD128 и выше
+    /// играют лишь как DoP, а DoP для этого ЦАПа не подтверждён.
+    case dsdNeedsDoP(dsd: Int, device: String)
 
     /// Текст для строки состояния — то, что владелец видит вместо кода ошибки.
     public var errorDescription: String? {
@@ -39,6 +42,8 @@ public enum PlaybackError: Error, Sendable, Equatable, LocalizedError {
             return "Refused: \(device) cannot do \(khz) kHz, and resampling is off"
         case .dopTruncated(let device):
             return "Refused: \(device) did not take a 24-bit format for DoP — set DSD mode to PCM in Settings → Audio"
+        case .dsdNeedsDoP(let dsd, let device):
+            return "DSD\(dsd) plays only as DoP — confirm DoP for \(device) in Settings → Audio"
         }
     }
 }

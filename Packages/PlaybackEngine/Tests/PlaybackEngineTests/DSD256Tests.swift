@@ -108,6 +108,74 @@ struct DSD256Tests {
         #expect(error == PlaybackError.dopTruncated(device: DoPDevices.dac.name))
     }
 
+    /// Живой баг S28: DSD128 без подтверждённого DoP висел «играет 0:00» —
+    /// SFB переводит в PCM только DSD64. Отказ с подсказкой, частота ЦАП не
+    /// трогается.
+    @Test func dsd128WithoutDoPIsRefusedBeforeTheRateChanges() async throws {
+        let url = try Self.makeDSF(rate: 5_644_800)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let devices = DoPDevices()
+        let player = Player(devices: devices, configuration: AudioConfiguration(), engine: SilentEngine())
+        let track = Track(
+            id: 1, sourceId: "s", relativePath: url.lastPathComponent, title: "Pardon",
+            duration: 1, codec: "dsf", sampleRate: 5_644_800)
+
+        await player.play(items: [PlaybackItem(track: track, url: url)])
+
+        guard case .failed(_, let error) = await player.state else {
+            Issue.record("DSD128 без DoP не должен «играть»")
+            return
+        }
+        #expect(error == PlaybackError.dsdNeedsDoP(dsd: 128, device: DoPDevices.dac.name))
+        #expect(devices.rate == 44_100)
+    }
+
+    /// DSD64 без DoP по-прежнему уходит в PCM-конверсию.
+    @Test func dsd64WithoutDoPStillConvertsToPCM() async throws {
+        let url = try Self.makeDSF(rate: 2_822_400)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let player = Player(devices: DoPDevices(), configuration: AudioConfiguration(), engine: SilentEngine())
+        let track = Track(
+            id: 1, sourceId: "s", relativePath: url.lastPathComponent, title: "Pardon",
+            duration: 1, codec: "dsf", sampleRate: 2_822_400)
+
+        await player.play(items: [PlaybackItem(track: track, url: url)])
+
+        let status = try #require(await player.outputStatus)
+        #expect(status.dsdPath == .pcmConversion)
+    }
+
+    /// Живой баг S28, вторая половина: декодер, не открывшийся в потоке
+    /// декодирования SFB, приходит не в `encounteredError`, а в
+    /// `decodingAborted`. Без него плеер стоял на «играет 0:00».
+    @Test func decodingAbortedFailsTheCurrentTrack() async throws {
+        let url = try Self.makeDSF(rate: 2_822_400)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let engine = DelegateCapturingEngine()
+        let player = Player(devices: DoPDevices(), configuration: AudioConfiguration(), engine: engine)
+        let track = Track(
+            id: 1, sourceId: "s", relativePath: url.lastPathComponent, title: "Pardon",
+            duration: 1, codec: "dsf", sampleRate: 2_822_400)
+        await player.play(items: [PlaybackItem(track: track, url: url)])
+        let delegate = try #require(engine.delegate as? AudioPlayer.Delegate)
+        let decoder = try #require(engine.played)
+
+        delegate.audioPlayer?(
+            AudioPlayer(), decodingAborted: decoder,
+            error: NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "broken"]),
+            framesRendered: 0)
+
+        for _ in 0..<100 {
+            if case .failed = await player.state { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        guard case .failed(_, let error) = await player.state else {
+            Issue.record("прерванное декодирование должно останавливать трек")
+            return
+        }
+        #expect(error == PlaybackError.decodingFailed("broken"))
+    }
+
     /// Аудит Codex S25: целое обходило Float32 при любой ширине, и при выборе
     /// из int16 и Float32 побеждал int16 — урезая 24-бит PCM и DoP.
     @Test func float32BeatsANarrowerInteger() throws {
@@ -222,4 +290,24 @@ private final class SilentEngine: PlaybackEngineDriving, Sendable {
     @discardableResult func seek(time: TimeInterval) -> Bool { true }
     func setOutputDeviceID(_ id: AudioObjectID) throws {}
     func install(delegate: AnyObject?) {}
+}
+
+private final class DelegateCapturingEngine: PlaybackEngineDriving, @unchecked Sendable {
+    // Тестовый двойник: пишется и читается из одного теста последовательно.
+    var delegate: AnyObject?
+    var played: (any PCMDecoding)?
+    var outputDeviceID: AudioObjectID { DoPDevices.dac.id }
+    var nowPlayingID: ObjectIdentifier? { nil }
+    var queueIsEmpty: Bool { true }
+    var currentTime: TimeInterval? { 0 }
+    var totalTime: TimeInterval? { 1 }
+    func play(_ decoder: any PCMDecoding) throws { played = decoder }
+    func enqueue(_ decoder: any PCMDecoding) throws {}
+    func clearQueue() {}
+    @discardableResult func pause() -> Bool { true }
+    @discardableResult func resume() -> Bool { true }
+    func stop() {}
+    @discardableResult func seek(time: TimeInterval) -> Bool { true }
+    func setOutputDeviceID(_ id: AudioObjectID) throws {}
+    func install(delegate: AnyObject?) { self.delegate = delegate }
 }
