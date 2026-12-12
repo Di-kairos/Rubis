@@ -6,12 +6,13 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.10 (41)"
-head: "668fef3"
-tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 119, Playback 79, Subsonic 44) + EscapementTests 26/26; app Debug without warnings (Xcode 27)"
+head: "05753c0"
+tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 26/26; app Debug without warnings (Xcode 27)"
 last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Бокс-сет — один альбом, секции дисков подписываются из DISCSUBTITLE (05753c0, D-032; Vorbis/FLAC, APE; ID3 TSST нет). Миграция v5 один раз перечитывает треки многодисковых альбомов. Живьём не проверено: альбом с заполненным DISCSUBTITLE после первого скана. Не в релизе"
   - "Релиз 0.11.10 (41) опубликован 2026-12-12 (MacBook) из 668fef3: RUBIS_RELEASE=1 make-dmg, пакеты зелёные, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 38034446…, 12920460 байт, appcast dbb2042 (item 41) сверен по живой ссылке. В нём: Stop ⌘. (461dcf5), DSD128+ без DoP (3e8df29), resume с места (e38cf03), подсветка за треком (304e51e), экспорт для ковчега (8b4bcab, 63a9017, 8329e13). Клавиши громкости (D-031) не вошли: готов разбор VolumeKey (dc322a1), event tap — следующим, в 0.11.11. После автообновления: 9.6 повторно (пауза→resume, Stop→Play→USB), двойной клик в альбоме"
   - "ЦАП-сессия S28 идёт (MacBook, QX13): DSD128 без DoP висел «играет 0:00» → 3e8df29 (D-027), не в релизе. На 0.11.9 DSD128 играть только с галкой DoP. Остальные ЦАП-пункты — по ходу сессии"
   - "Связка 2 ковчега (ark-hub D-006, D-026): экспорт File → Export Albums for Ark… — 8b4bcab (ArkAlbumList + тесты 6/6), 63a9017 (меню, просмотр, NSSavePanel), 8329e13 — правки по ревью Codex (bidi-теги и длинный albumArtist пропускаются, просмотр без обрезки; ArkAlbumList 7/7; Codex Approve). Логика на копии живой БД (MacBook, 2026-12-09): 241 альбом → 239 в файле, 24951 байт, 13 без года, сортировка верна; пропущен 1 — «Seven Days Of Falling» (у треков нет тега артиста), не вошёл 1 — пустой альбом без треков (id 76, мусор в базе). Осталось глазами владельца: окно просмотра и NSSavePanel на Debug-сборке. Не в релизе. Кейсы bidi/гомоглиф в копии контракта восстановлены (ff6d876, ark-hub a00c1d7)"
@@ -66,7 +67,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`668fef3`](https://github.com/Di-kairos/Rubis/commit/668fef3) —
+Текущий HEAD: [`05753c0`](https://github.com/Di-kairos/Rubis/commit/05753c0) —
+`feat(library): disc titles from DISCSUBTITLE in multi-disc album sections (D-032)` (2026-12-12; MusicLibrary 123/123, app Debug без предупреждений; не в релизе). Перед ним [`668fef3`](https://github.com/Di-kairos/Rubis/commit/668fef3) —
 `chore(release): version 0.11.10 (41)`. Выпущена **0.11.10** (build 41) 2026-12-12, appcast [`dbb2042`](https://github.com/Di-kairos/rubis-releases/commit/dbb2042). Перед ним [`dc322a1`](https://github.com/Di-kairos/Rubis/commit/dc322a1) —
 `feat(core): parse volume keys and step the hardware volume (D-031)` (Core +3 теста; event tap ещё нет). Перед ним [`304e51e`](https://github.com/Di-kairos/Rubis/commit/304e51e) —
 `fix(app): move the selection along with the playing track` (2026-12-09, MacBook; S28: подсветка застревала на первом треке; EscapementTests 26/26; в релиз 0.11.10). Перед ним [`e38cf03`](https://github.com/Di-kairos/Rubis/commit/e38cf03) —
