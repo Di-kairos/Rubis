@@ -49,9 +49,13 @@ struct VolumeKeyTests {
     }
 
     @Test func interceptsOnlyAHoggedDeviceWithAKnob() {
-        #expect(VolumeKey.shouldIntercept(isActive: true, isExclusive: true, hasHardwareVolume: true))
-        #expect(!VolumeKey.shouldIntercept(isActive: false, isExclusive: true, hasHardwareVolume: true))
-        #expect(!VolumeKey.shouldIntercept(isActive: true, isExclusive: false, hasHardwareVolume: true))
-        #expect(!VolumeKey.shouldIntercept(isActive: true, isExclusive: true, hasHardwareVolume: false))
+        #expect(
+            VolumeKey.shouldIntercept(isActive: true, isExclusive: true, hasHardwareVolume: true))
+        #expect(
+            !VolumeKey.shouldIntercept(isActive: false, isExclusive: true, hasHardwareVolume: true))
+        #expect(
+            !VolumeKey.shouldIntercept(isActive: true, isExclusive: false, hasHardwareVolume: true))
+        #expect(
+            !VolumeKey.shouldIntercept(isActive: true, isExclusive: true, hasHardwareVolume: false))
     }
 }
