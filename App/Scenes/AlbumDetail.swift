@@ -85,7 +85,8 @@ struct AlbumDetail: View {
             ForEach(discs, id: \.no) { disc in
                 if let no = disc.no {
                     DSText(
-                        "Disc \(no)", style: .label, color: DS.Color.accent
+                        disc.title.map { "Disc \(no) · \($0)" } ?? "Disc \(no)",
+                        style: .label, color: DS.Color.accent
                     )
                     .padding(.top, DS.Space.lg)
                     .padding(.bottom, DS.Space.xs)
@@ -130,14 +131,15 @@ struct AlbumDetail: View {
         env.play(album: album, startAt: index)
     }
 
-    /// Строка секции: диск (nil у однодискового альбома) и его треки
-    /// с исходными индексами очереди.
-    private var discs: [(no: Int?, rows: [(offset: Int, element: Track)])] {
+    /// Строка секции: диск (nil у однодискового альбома), его название
+    /// из тега и треки с исходными индексами очереди.
+    private var discs: [(no: Int?, title: String?, rows: [(offset: Int, element: Track)])] {
         let indexed = Array(tracks.enumerated())
         let groups = Dictionary(grouping: indexed) { $0.element.discNo ?? 1 }
-        guard groups.count > 1 else { return [(no: nil, rows: indexed)] }
+        guard groups.count > 1 else { return [(no: nil, title: nil, rows: indexed)] }
         return groups.keys.sorted().map { key in
-            (no: key, rows: groups[key] ?? [])
+            let rows = groups[key] ?? []
+            return (no: key, title: rows.lazy.compactMap(\.element.discSubtitle).first, rows: rows)
         }
     }
 

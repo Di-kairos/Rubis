@@ -849,7 +849,8 @@ public actor LibraryScanner {
                                 replaygainAlbum: meta.replaygainAlbum,
                                 cueStart: entry.start,
                                 cueEnd: end,
-                                contentHash: hash)
+                                contentHash: hash,
+                                discSubtitle: meta.discSubtitle)
                             if segment.id != nil {
                                 try segment.update(database)
                                 updated += 1
@@ -893,7 +894,8 @@ public actor LibraryScanner {
                         bitrate: meta.bitrate,
                         replaygainTrack: meta.replaygainTrack,
                         replaygainAlbum: meta.replaygainAlbum,
-                        contentHash: hash)
+                        contentHash: hash,
+                        discSubtitle: meta.discSubtitle)
                     if item.existingID != nil {
                         try track.update(database)
                         updated += 1

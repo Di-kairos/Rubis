@@ -13,6 +13,9 @@ public struct FileMetadata: Sendable {
     public let isCompilationTagged: Bool
     public let trackNo: Int?
     public let discNo: Int
+    /// Название диска из тега DISCSUBTITLE (Vorbis/FLAC, APE). ID3 TSST
+    /// SFBAudioEngine не отдаёт — у MP3/DSF/AIFF названия нет.
+    public let discSubtitle: String?
     public let year: Int?
     public let date: String?
     public let duration: Double
@@ -49,6 +52,7 @@ public enum MetadataReader {
             isCompilationTagged: metadata.isCompilation ?? false,
             trackNo: metadata.trackNumber,
             discNo: discNo,
+            discSubtitle: discSubtitle(in: metadata.additionalMetadata),
             year: year,
             date: releaseDate,
             duration: properties.duration ?? 0,
@@ -60,5 +64,20 @@ public enum MetadataReader {
             replaygainTrack: metadata.replayGainTrackGain,
             replaygainAlbum: metadata.replayGainAlbumGain,
             embeddedCover: metadata.attachedPictures.first?.imageData)
+    }
+
+    /// Неизвестные теги SFBAudioEngine кладёт в additionalMetadata с ключом
+    /// как в файле — регистр бывает любой.
+    static func discSubtitle(in additional: [AnyHashable: Any]?) -> String? {
+        guard let additional else { return nil }
+        for (key, value) in additional {
+            guard let key = key as? String,
+                key.caseInsensitiveCompare("DISCSUBTITLE") == .orderedSame,
+                let text = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                !text.isEmpty
+            else { continue }
+            return text
+        }
+        return nil
     }
 }

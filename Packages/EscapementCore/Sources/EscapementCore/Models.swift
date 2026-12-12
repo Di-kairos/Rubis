@@ -105,6 +105,8 @@ public struct Track: Codable, Sendable, Equatable, Identifiable {
     public var albumId: Int64?
     public var trackNo: Int?
     public var discNo: Int?
+    /// Название диска (DISCSUBTITLE) — подпись секции многодискового альбома.
+    public var discSubtitle: String?
     public var duration: Double
     public var codec: String
     public var sampleRate: Int
@@ -154,7 +156,8 @@ public struct Track: Codable, Sendable, Equatable, Identifiable {
         unavailable: Bool = false,
         cueStart: Double? = nil,
         cueEnd: Double? = nil,
-        contentHash: String? = nil
+        contentHash: String? = nil,
+        discSubtitle: String? = nil
     ) {
         self.id = id
         self.sourceId = sourceId
@@ -180,6 +183,7 @@ public struct Track: Codable, Sendable, Equatable, Identifiable {
         self.cueStart = cueStart
         self.cueEnd = cueEnd
         self.contentHash = contentHash
+        self.discSubtitle = discSubtitle
     }
 }
 

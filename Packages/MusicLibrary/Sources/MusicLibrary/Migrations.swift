@@ -252,6 +252,19 @@ enum Migrations {
             try db.execute(sql: "ALTER TABLE track ADD COLUMN content_hash TEXT")
         }
 
+        // Название диска (DISCSUBTITLE) для секций многодискового альбома.
+        // Скан не перечитывает нетронутые файлы, поэтому треки многодисковых
+        // альбомов теряют mtime — следующий скан один раз прочтёт их заново.
+        migrator.registerMigration("v5_track_disc_subtitle") { db in
+            try db.execute(sql: "ALTER TABLE track ADD COLUMN disc_subtitle TEXT")
+            try db.execute(sql: """
+                UPDATE track SET modified_at = NULL
+                WHERE relative_path IS NOT NULL AND album_id IN (
+                    SELECT album_id FROM track WHERE album_id IS NOT NULL
+                    GROUP BY album_id HAVING COUNT(DISTINCT disc_no) > 1)
+                """)
+        }
+
         return migrator
     }
 }
