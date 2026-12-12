@@ -30,3 +30,45 @@ public enum MediaKey: Equatable, Sendable {
         }
     }
 }
+
+/// Клавиша громкости Mac (D-031), разобранная из того же системного события,
+/// что и `MediaKey`. Автоповтор при удержании приходит такими же key down.
+public enum VolumeKey: Equatable, Sendable {
+    case up
+    case down
+    case mute
+
+    /// nil, если это не клавиша громкости или отпускание.
+    public static func from(data1: Int) -> VolumeKey? {
+        let keyCode = (data1 & 0xFFFF_0000) >> 16
+        let isKeyDown = ((data1 & 0xFF00) >> 8) == 0x0A
+        guard isKeyDown else { return nil }
+        switch keyCode {
+        case 0: return .up
+        case 1: return .down
+        case 7: return .mute
+        default: return nil
+        }
+    }
+
+    /// Новая аппаратная громкость 0…1: шаг 1/16, с ⌥⇧ — 1/64, как в macOS.
+    /// nil для Mute — у него нет шага.
+    public func adjusted(_ current: Float, fine: Bool) -> Float? {
+        let step: Float = fine ? 1 / 64 : 1 / 16
+        switch self {
+        case .up: return min(current + step, 1)
+        case .down: return max(current - step, 0)
+        case .mute: return nil
+        }
+    }
+
+    /// Перехватываем только когда системные клавиши ЦАП не достанут: Rubis
+    /// держит устройство монопольно (default ушёл на другой выход), и у
+    /// устройства есть аппаратная ручка. Без ручки — клавиша у системы,
+    /// софтверного гейна нет (SPEC §4.4).
+    public static func shouldIntercept(
+        isActive: Bool, isExclusive: Bool, hasHardwareVolume: Bool
+    ) -> Bool {
+        isActive && isExclusive && hasHardwareVolume
+    }
+}
