@@ -6,12 +6,13 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.10 (41)"
-head: "ae17c74"
+head: "1401e3d"
 tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 26/26; app Debug without warnings (Xcode 27)"
 last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Двойной клик в альбоме/Tracks/плейлисте иногда не срабатывал — 1401e3d: primaryAction SwiftUI List теряет двойной клик при дрожании мыши на 2 pt (не .draggable; голый NSTableView принимает). onRowDoubleClick — монитор NSEvent по clickCount. Проверено на Debug-стенде (дрожание, чистый, одиночный, меню); EscapementTests 26/26. Не в релизе — в 0.11.11"
   - "Клавиши громкости → ЦАП (D-031) — ae17c74: активный CGEventTap вместо глобального монитора, тот же тумблер Accessibility («Media and volume keys»). Перехват только когда Rubis играет/на паузе на устройстве в hog с аппаратной ручкой: ±1/16 (⌥⇧ 1/64), Mute через kAudioDevicePropertyMute; иначе клавиша у системы. Слайдер транспорт-бара идёт следом. PlaybackEngine 79/79, EscapementTests 26/26, audio-verify 24/24, сборка без предупреждений. Живьём на QX13 не проверено (acceptance TASKS). Не в релизе — в 0.11.11"
   - "Бокс-сет — один альбом, секции дисков подписываются из DISCSUBTITLE (05753c0, D-032; Vorbis/FLAC, APE; ID3 TSST нет). Миграция v5 один раз перечитывает треки многодисковых альбомов. Живьём не проверено: альбом с заполненным DISCSUBTITLE после первого скана. Не в релизе"
   - "Релиз 0.11.10 (41) опубликован 2026-12-12 (MacBook) из 668fef3: RUBIS_RELEASE=1 make-dmg, пакеты зелёные, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 38034446…, 12920460 байт, appcast dbb2042 (item 41) сверен по живой ссылке. В нём: Stop ⌘. (461dcf5), DSD128+ без DoP (3e8df29), resume с места (e38cf03), подсветка за треком (304e51e), экспорт для ковчега (8b4bcab, 63a9017, 8329e13). Клавиши громкости (D-031) не вошли: готов разбор VolumeKey (dc322a1), event tap — следующим, в 0.11.11. После автообновления: 9.6 повторно (пауза→resume, Stop→Play→USB), двойной клик в альбоме"
@@ -68,7 +69,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`ae17c74`](https://github.com/Di-kairos/Rubis/commit/ae17c74) —
+Текущий HEAD: [`1401e3d`](https://github.com/Di-kairos/Rubis/commit/1401e3d) —
+`fix(app): double-click plays even if the mouse twitched on the first press` (2026-12-18, MacBook; EscapementTests 26/26, проверено на Debug-стенде; не в релизе). Перед ним [`ae17c74`](https://github.com/Di-kairos/Rubis/commit/ae17c74) —
 `feat(app): volume keys drive the DAC's hardware volume via an event tap (D-031)` (2026-12-18, MacBook; PlaybackEngine 79/79, EscapementTests 26/26, audio-verify 24/24; живьём на QX13 не проверено, не в релизе). Перед ним [`05753c0`](https://github.com/Di-kairos/Rubis/commit/05753c0) —
 `feat(library): disc titles from DISCSUBTITLE in multi-disc album sections (D-032)` (2026-12-12; MusicLibrary 123/123, app Debug без предупреждений; не в релизе). Перед ним [`668fef3`](https://github.com/Di-kairos/Rubis/commit/668fef3) —
 `chore(release): version 0.11.10 (41)`. Выпущена **0.11.10** (build 41) 2026-12-12, appcast [`dbb2042`](https://github.com/Di-kairos/rubis-releases/commit/dbb2042). Перед ним [`dc322a1`](https://github.com/Di-kairos/Rubis/commit/dc322a1) —
