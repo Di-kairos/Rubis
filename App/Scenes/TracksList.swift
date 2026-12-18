@@ -110,16 +110,15 @@ struct TracksList: View {
                 .listRowBackground(DS.Color.bgBase)
             }
         }
-        // Двойной клик и меню — на уровне списка: `onTapGesture(count: 2)` на
-        // строке съедал одиночные клики, и выделение мышью не работало. Меню
-        // по строке вне выделения получает только её (поведение Finder).
+        // Меню — на уровне списка: `onTapGesture(count: 2)` на строке съедал
+        // одиночные клики, и выделение мышью не работало. Меню по строке вне
+        // выделения получает только её (поведение Finder).
         .contextMenu(forSelectionType: Int64.self) { ids in
             if !ids.isEmpty {
                 QueueMenuItems(tracks: rows.filter { ids.contains($0.id) }.map(\.track), env: env)
             }
-        } primaryAction: { ids in
-            play(from: ids.compactMap { positions[$0] }.min())
         }
+        .onRowDoubleClick { play(from: selection.compactMap { positions[$0] }.min()) }
         .listStyle(.plain)
         .selectionFollowsPlaying($selection, env: env)
         .scrollContentBackground(.hidden)

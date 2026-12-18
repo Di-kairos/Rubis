@@ -196,18 +196,17 @@ struct PlaylistsView: View {
             .selectionFollowsPlaying($trackSelection, env: env)
             .scrollContentBackground(.hidden)
             .background(DS.Color.bgBase)
-            // Двойной клик и меню — на уровне списка, как в Tracks: жест на
-            // строке съедал одиночные клики. Меню по строке вне выделения
-            // получает только её (поведение Finder).
+            // Меню — на уровне списка, как в Tracks: жест на строке съедал
+            // одиночные клики. Меню по строке вне выделения получает только её
+            // (поведение Finder).
             .contextMenu(forSelectionType: Int64.self) { ids in
                 if !ids.isEmpty {
                     QueueMenuItems(tracks: tracks.selected(by: ids), env: env)
                     Divider()
                     Button("Remove from Playlist") { remove(ids: ids, in: playlist) }
                 }
-            } primaryAction: { ids in
-                play(from: ids)
             }
+            .onRowDoubleClick { play(from: trackSelection) }
             // Return играет с верхней выделенной строки.
             .onKeyPress(.return) {
                 guard !trackSelection.isEmpty else { return .ignored }

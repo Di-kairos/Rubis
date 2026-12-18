@@ -131,3 +131,72 @@ extension View {
         }
     }
 }
+
+extension View {
+    /// Двойной клик по строке `List` — вместо `contextMenu(primaryAction:)`.
+    /// У того свой счёт кликов: если мышь дрогнула при первом нажатии хоть на
+    /// 2 pt, второй клик выделял строку и не запускал её (S28, воспроизведено
+    /// на стенде и на голом `List` с `Text`; `NSTableView` без SwiftUI тот же
+    /// клик принимает). Жест на строке не годится — `List` его не пропускает.
+    /// Поэтому второе нажатие (`clickCount` от AppKit) ловится до `List`, а
+    /// действие идёт тактом позже, когда строка под курсором уже выделена.
+    /// Заголовок диска не выделяется — по нему клик ничего не запускает.
+    func onRowDoubleClick(perform action: @escaping () -> Void) -> some View {
+        modifier(RowDoubleClick(action: action))
+    }
+}
+
+private struct RowDoubleClick: ViewModifier {
+    let action: () -> Void
+    @State private var monitor = RowDoubleClickMonitor()
+
+    func body(content: Content) -> some View {
+        // Действие обновляется каждым проходом: экран альбома тот же, альбом
+        // в нём меняется.
+        let _ = monitor.action = action
+        content
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .global)
+            } action: {
+                monitor.frame = $0
+            }
+            .onAppear { monitor.install() }
+            .onDisappear { monitor.remove() }
+    }
+}
+
+@MainActor
+private final class RowDoubleClickMonitor {
+    var action: () -> Void = {}
+    /// Рамка списка в координатах окна (начало сверху слева).
+    var frame: CGRect = .zero
+    private var monitor: Any?
+
+    func install() {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) {
+            [weak self] event in
+            MainActor.assumeIsolated { self?.handle(event) }
+            return event
+        }
+    }
+
+    func remove() {
+        monitor.map(NSEvent.removeMonitor)
+        monitor = nil
+    }
+
+    private func handle(_ event: NSEvent) {
+        guard event.clickCount == 2, let content = event.window?.contentView else { return }
+        let point = event.locationInWindow
+        let flipped = CGPoint(x: point.x, y: content.bounds.height - point.y)
+        guard frame.contains(flipped) else { return }
+        var view = content.hitTest(point)
+        while let current = view, !(current is NSTableView) { view = current.superview }
+        guard let table = view as? NSTableView else { return }
+        DispatchQueue.main.async { [action] in
+            let row = table.row(at: table.convert(point, from: nil))
+            if row >= 0, table.isRowSelected(row) { action() }
+        }
+    }
+}
