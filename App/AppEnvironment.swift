@@ -51,6 +51,14 @@ final class AppEnvironment {
 
     private(set) var playbackState: PlaybackState = .idle
     private(set) var outputStatus: OutputStatus?
+    /// Аппаратная громкость текущего устройства (SPEC §4.4); nil — ручки нет.
+    /// Одна на слайдер и клавиши громкости (D-031), чтобы слайдер шёл следом.
+    private(set) var deviceVolume: Float?
+    /// nil — у устройства нет аппаратного Mute.
+    private(set) var deviceMuted: Bool?
+    /// Записи громкости идут цепочкой: автоповтор клавиши шлёт их быстрее,
+    /// чем отвечает HAL, и порядок не должен перемешаться.
+    private var volumeWrite: Task<Void, Never>?
     private(set) var scanProgress: ScanProgress?
     /// Режимы порядка переживают перезапуск отдельно от очереди — как в Music.app (D-020).
     private(set) var repeatMode =
@@ -449,6 +457,54 @@ final class AppEnvironment {
             transport.invalidate()
             Task { await player.togglePlayPause() }
         }
+    }
+
+    // MARK: - Hardware volume (SPEC §4.4, D-031)
+
+    func refreshDeviceVolume() async {
+        let hasKnob = await player.deviceHasVolumeControl()
+        deviceVolume = hasKnob ? await player.deviceVolume() : nil
+        deviceMuted = await player.deviceMute()
+    }
+
+    func setDeviceVolume(_ value: Float) {
+        deviceVolume = value
+        let previous = volumeWrite
+        volumeWrite = Task { [player] in
+            await previous?.value
+            await player.setDeviceVolume(value)
+        }
+    }
+
+    /// Клавиша громкости из перехвата (D-031). false — не наша: событие уходит
+    /// системе, как без Rubis. Решение синхронное — перехват ждать не может.
+    func handleVolumeKey(_ key: VolumeKey, fine: Bool) -> Bool {
+        let isActive: Bool
+        switch playbackState {
+        case .playing, .paused: isActive = true
+        default: isActive = false
+        }
+        let isExclusive = outputStatus?.isExclusive ?? false
+        if key == .mute {
+            guard
+                VolumeKey.shouldIntercept(
+                    isActive: isActive, isExclusive: isExclusive,
+                    hasHardwareVolume: deviceMuted != nil),
+                let muted = deviceMuted
+            else { return false }
+            deviceMuted = !muted
+            Task { [player] in await player.setDeviceMute(!muted) }
+            return true
+        }
+        guard
+            VolumeKey.shouldIntercept(
+                isActive: isActive, isExclusive: isExclusive,
+                hasHardwareVolume: deviceVolume != nil),
+            let current = deviceVolume,
+            let next = key.adjusted(current, fine: fine)
+        else { return false }
+        setDeviceVolume(next)
+        return true
     }
 
     /// Главная кнопка следует состоянию: загрузку отменяет, ошибку повторяет (#28).

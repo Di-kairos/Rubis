@@ -289,6 +289,15 @@ public actor AudioDeviceController {
             min(max(value, 0), 1), inScope: .output)
     }
 
+    /// nil — у устройства нет аппаратного Mute.
+    public func mute(deviceID: UInt32) -> Bool? {
+        try? requireDevice(deviceID).mute(inScope: .output)
+    }
+
+    public func setMute(deviceID: UInt32, value: Bool) throws {
+        try requireDevice(deviceID).setMute(value, inScope: .output)
+    }
+
     // MARK: - Death observation (SPEC §9 — pause, no auto-resume)
 
     private var observedDevice: AudioDevice?

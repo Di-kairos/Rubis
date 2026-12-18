@@ -93,6 +93,8 @@ private final class HogLedgerDevices: AudioDevicesProviding {
     func hasVolumeControl(deviceID: UInt32) async -> Bool { false }
     func volumeScalar(deviceID: UInt32) async -> Float? { nil }
     func setVolumeScalar(deviceID: UInt32, value: Float) async throws {}
+    func mute(deviceID: UInt32) async -> Bool? { nil }
+    func setMute(deviceID: UInt32, value: Bool) async throws {}
     func observeDeviceDeath(deviceID: UInt32, onDeath: @escaping @Sendable () -> Void) async throws
     {}
     func stopObservingDeviceDeath() async { await unobserve.pass() }

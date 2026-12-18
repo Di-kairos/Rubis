@@ -84,7 +84,7 @@ struct TransportBar: View {
         .frame(height: DS.Metrics.transportBar)
         .background(DS.Color.bgRaised)
         .onReceive(tick) { _ in refreshTime() }
-        .task(id: env.outputStatus?.deviceName) { await refreshVolume() }
+        .task(id: env.outputStatus?.deviceName) { await env.refreshDeviceVolume() }
         // Обложка меняется только со сменой альбома — не считать её на тиках.
         .task(id: env.currentTrack?.albumId) { reloadCover() }
     }
@@ -105,23 +105,18 @@ struct TransportBar: View {
 
     // MARK: - Hardware volume (SPEC §4.4 — только громкость устройства)
 
-    @State private var volume: Float?
-
     @ViewBuilder
     private var volumeControl: some View {
-        if let volume {
+        if let volume = env.deviceVolume {
             HStack(spacing: DS.Space.xs) {
-                Image(systemName: "speaker.wave.2")
+                Image(systemName: env.deviceMuted == true ? "speaker.slash" : "speaker.wave.2")
                     .font(.system(size: 11))
                     .foregroundStyle(DS.Color.textTertiary)
                     .accessibilityHidden(true)
                 Slider(
                     value: Binding(
                         get: { volume },
-                        set: { value in
-                            self.volume = value
-                            Task { await env.player.setDeviceVolume(value) }
-                        })
+                        set: { env.setDeviceVolume($0) })
                 )
                 .controlSize(.mini)
                 .frame(width: 72)
@@ -129,16 +124,6 @@ struct TransportBar: View {
                 .accessibilityLabel("Device volume")
             }
         }
-    }
-
-    /// nil — у устройства нет аппаратной ручки (ЦАП с собственным регулятором);
-    /// слайдер честно исчезает, программного гейна не существует (SPEC §4.4).
-    private func refreshVolume() async {
-        guard await env.player.deviceHasVolumeControl() else {
-            volume = nil
-            return
-        }
-        volume = await env.player.deviceVolume()
     }
 
     /// Кнопка режима очереди: включённый режим горит акцентом, состояние —

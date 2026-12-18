@@ -364,6 +364,17 @@ public actor Player {
         try? await devices.setVolumeScalar(deviceID: id, value: value)
     }
 
+    /// nil — нет устройства или у него нет аппаратного Mute.
+    public func deviceMute() async -> Bool? {
+        guard let id = currentDeviceID else { return nil }
+        return await devices.mute(deviceID: id)
+    }
+
+    public func setDeviceMute(_ value: Bool) async {
+        guard let id = currentDeviceID else { return }
+        try? await devices.setMute(deviceID: id, value: value)
+    }
+
     // MARK: - Engine internals
 
     /// `seekTo` заполняет только `playCurrent()` — продолжение с места остановки.

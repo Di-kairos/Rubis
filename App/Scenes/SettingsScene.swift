@@ -43,8 +43,10 @@ struct KeysSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Global media keys", isOn: $globalMediaKeys)
-                    .help("Play, next and previous work while another app is in front")
+                Toggle("Media and volume keys", isOn: $globalMediaKeys)
+                    .help(
+                        "Play, next and previous work while another app is in front; "
+                            + "volume keys set the volume of the device Rubis holds")
                 if globalMediaKeys && !trusted {
                     // Разрешение выдаётся в System Settings и подхватывается
                     // не мгновенно — поэтому статус с кнопкой, а не молчание.

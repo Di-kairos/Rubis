@@ -23,6 +23,8 @@ protocol AudioDevicesProviding: Sendable {
     func hasVolumeControl(deviceID: UInt32) async -> Bool
     func volumeScalar(deviceID: UInt32) async -> Float?
     func setVolumeScalar(deviceID: UInt32, value: Float) async throws
+    func mute(deviceID: UInt32) async -> Bool?
+    func setMute(deviceID: UInt32, value: Bool) async throws
     func observeDeviceDeath(
         deviceID: UInt32, onDeath: @escaping @Sendable () -> Void
     ) async throws
