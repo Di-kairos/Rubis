@@ -20,11 +20,17 @@
 	<string>1</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
-	<key>SUScheduledCheckInterval</key>
-	<integer>3600</integer>
 	<key>SUFeedURL</key>
 	<string>https://raw.githubusercontent.com/Di-kairos/rubis-releases/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>B9ET1V4F1uNjHOjG+kJROT8Z1oajNxBbAX9UNrQ/sjg=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>3600</integer>
+	<key>SUSignedFeedFailureExpirationInterval</key>
+	<integer>1728000</integer>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>
