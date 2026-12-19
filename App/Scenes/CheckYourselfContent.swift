@@ -26,23 +26,26 @@ enum CheckYourselfContent {
         AppConnection(
             title: "Updates",
             when: "On its own: at launch and about once an hour. Sends the app's name and "
-                + "version. Turn off in Settings → General → Updates.",
+                + "version. Unless you turn it off, Rubis also downloads and installs the "
+                + "update. Change this in Settings → General → Updates.",
             hosts: [NetworkHosts.updateFeed, NetworkHosts.updateDownload],
             hostsNote: "The update itself downloads from GitHub's file servers."),
         AppConnection(
             title: "Album notes",
-            when: "Off until you switch it on. Sends the album's title and artist to Wikipedia, "
-                + "once per album. If Wikipedia has nothing and you added your own access key, "
-                + "the AI service you chose gets the title, artist and year.",
+            when: "Off until you switch it on. Then Rubis looks up the album's title and artist "
+                + "on Wikipedia and keeps what it finds on this Mac. If nothing is found, it "
+                + "may ask again later. If you added your own access key, the AI service you "
+                + "chose gets the title, artist and year.",
             hosts: [NetworkHosts.wikipedia, NetworkHosts.anthropic, NetworkHosts.deepseek],
             hostsNote: nil),
         AppConnection(
             title: "Your music server",
-            when: "Only if you added one in Settings → Server. Rubis signs in to that server "
-                + "with your username and asks it for the list of music and the tracks you "
-                + "play. Your password itself is not sent.",
+            when: "Only if you added one in Settings → Server, or press Test connection there. "
+                + "Rubis signs in with your username and asks the server for the list of "
+                + "music, cover art and the tracks you play; the next track may be fetched in "
+                + "advance. Your password itself is not sent; a code made from it is.",
             hosts: [],
-            hostsNote: "Goes only to the address you entered."),
+            hostsNote: "Goes to the address you entered."),
     ]
 
     static let bundleID = "com.dikairos.escapement"
@@ -64,7 +67,7 @@ enum CheckYourselfContent {
         """
 
     static let verifyReceiptCommand =
-        "\"\(appPath)/Contents/MacOS/audio-verify\" --verify-receipt receipt.txt"
+        "\"\(appPath)/Contents/MacOS/audio-verify\" --verify-receipt signal-path.txt"
 
     /// Проверена запуском на установленной копии (отчёт сессии).
     static let verifyAppCommand = """
@@ -112,10 +115,6 @@ enum CheckYourselfContent {
         (
             "A silent server dims only its own tracks",
             "SPEC §6.3, TrackRepository.setUnavailable"
-        ),
-        (
-            "Startup in 208–219 ms",
-            "measured on a MacBook Pro M5 Max, SPEC §12"
         ),
     ]
 }

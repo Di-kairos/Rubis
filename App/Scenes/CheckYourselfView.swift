@@ -33,22 +33,23 @@ struct CheckYourselfView: View {
     private var musicSection: some View {
         section("1 · Does the music reach your sound device unchanged") {
             paragraph(
-                "While music plays, the small label in the playback bar shows the route the "
-                    + "sound takes: the track's format, whether Rubis has your sound device (DAC) "
-                    + "to itself (Exclusive) or shares it with other apps (Shared), and the "
-                    + "device's name. If the device plays at a different sample rate than the "
-                    + "track, both are shown.")
+                "While music plays, an indicator in the playback bar shows the route the sound "
+                    + "takes: the track's bit depth and sample rate, whether Rubis has your sound "
+                    + "device (DAC) to itself (Exclusive) or shares it with other apps (Shared), "
+                    + "and the device's name. If the device runs at a different sample rate than "
+                    + "the track, both are shown.")
             paragraph(
-                "The label lights up only when nothing changes the sound on the way. Click it: "
-                    + "the line “Bit-perfect” says yes or no. Bit-perfect means the sound arrives "
-                    + "exactly as it is stored in the file.")
+                "Click the indicator. In the line “Bit-perfect”, yes means Rubis expects the "
+                    + "sound to arrive exactly as it is stored in the file. No means Rubis can't "
+                    + "confirm that.")
             paragraph(
-                "Click the label, then Copy receipt or Save… to keep a record of that route.")
+                "To keep a report of that route, choose Copy receipt, or Save… to save it as a "
+                    + "file.")
             paragraph(
-                "What this doesn't prove: the record carries a digital seal made on this Mac. "
-                    + "The seal shows the record wasn't changed after it was saved. It doesn't "
-                    + "show that the app is the genuine Rubis (see section 4), and Rubis can't "
-                    + "see what your device does inside.")
+                "What this doesn't prove: when it can, Rubis signs the report with a key created "
+                    + "on this Mac. The signature lets you check that the text wasn't changed "
+                    + "afterwards. It doesn't show that the app is the genuine Rubis (see section "
+                    + "4), and Rubis can't see what your device does inside.")
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: DS.Space.md) {
                     paragraph(
@@ -59,18 +60,19 @@ struct CheckYourselfView: View {
                     CopyButton(
                         title: "Copy Commands", value: CheckYourselfContent.verifyPlayerCommand)
                     paragraph(
-                        "A pass ends with “24/24 bit-perfect”. A line starting with FAIL means "
-                            + "the player changed the sound of that file. macOS may ask for "
-                            + "microphone access: the tool listens to the virtual cable, not to a "
-                            + "microphone.")
-                    paragraph("To check a saved receipt, run")
+                        "“24/24 bit-perfect” means all 24 test files came back unchanged. A line "
+                            + "starting with [FAIL] names the file and the reason. This test "
+                            + "doesn't check your own DAC. macOS may ask for microphone access: "
+                            + "the tool listens to the virtual cable, not to a microphone.")
+                    paragraph("To check a saved report, run")
                     command(CheckYourselfContent.verifyReceiptCommand)
                     CopyButton(
                         title: "Copy Receipt Command",
                         value: CheckYourselfContent.verifyReceiptCommand)
                     paragraph(
-                        "“OK” means the text wasn't edited after it was signed. “FAILED” means "
-                            + "it was edited, or it isn't a receipt.")
+                        "“OK” means the text matches the signature and the key printed in the "
+                            + "report. “FAILED” means it doesn't. “No signature” means the report "
+                            + "has no signature to check.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, DS.Space.sm)
@@ -99,16 +101,17 @@ struct CheckYourselfView: View {
     private var onlineSection: some View {
         section("2 · Where the app goes online") {
             paragraph(
-                "On its own, only to check for updates. Everything else stays off until you "
-                    + "switch it on. Nothing about your Mac or your music library is sent. Like "
-                    + "any website, each server sees your internet address (IP address).")
+                "On its own, Rubis only checks for updates and, unless you turn that off, "
+                    + "downloads and installs them. Everything else stays off until you switch "
+                    + "it on. Like any website, each server sees your internet address (IP "
+                    + "address).")
             ForEach(CheckYourselfContent.connections, id: \.title) { connection in
                 connectionRow(connection)
             }
             paragraph(
-                "Settings → Network keeps a list of the last 1,000 times Rubis went online, as "
-                    + "far as Rubis recorded them. The list stays on this Mac; Clear log "
-                    + "empties it.")
+                "Settings → Network keeps up to 1,000 recent entries about Rubis going online. "
+                    + "One entry may cover several requests. The log stays on this Mac; Clear "
+                    + "log empties it.")
             Button("Open Network Log") {
                 // Settings открывается на той вкладке, что записана в настройках.
                 UserDefaults.standard.set(
@@ -124,21 +127,22 @@ struct CheckYourselfView: View {
         section("3 · What we don't promise") {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 bullet(
-                    "We answer for the sound only up to your sound device (DAC). What the device and the amplifier do after that is up to them."
+                    "We answer for the sound only up to your sound device (DAC). Rubis can't check what the device or the amplifier does with it."
                 )
                 bullet(
-                    "If your device can't play a track's sample rate, Rubis does what you chose in Settings → Audio: uses the nearest rate, converts the sound, or doesn't play the track. The label shows which."
+                    "If your device can't play a track's sample rate, Rubis either converts the sound to a rate the device supports or refuses to play the track, as you chose in Settings → Audio. A refusal is shown under the track's title."
                 )
                 bullet(
                     "Album notes come from Wikipedia or an AI model. They can be wrong or made up.")
                 bullet(
-                    "Rubis doesn't back up your music or its library. A file that disappears is greyed out, not restored."
+                    "Rubis doesn't back up your music or its library. If a file disappears, its line in the library is dimmed; Rubis can't bring the file back."
                 )
                 bullet("Rubis doesn't edit tags, rip CDs or convert files.")
                 bullet(
-                    "The network log shows only what Rubis itself recorded. It isn't a firewall.")
+                    "The network log shows only what Rubis itself recorded. It doesn't block connections."
+                )
                 bullet(
-                    "Access keys for album notes and your server password are kept in your Mac's protected storage (Keychain). Removing them in Settings deletes them. Rubis doesn't sync them or back them up."
+                    "Access keys for album notes and your server password are kept in your Mac's protected storage (Keychain). Rubis deletes them from there when you clear the key or remove the server. It doesn't sync them or back them up."
                 )
             }
         }
@@ -149,19 +153,23 @@ struct CheckYourselfView: View {
     private var signedSection: some View {
         section("4 · Who signed the app") {
             paragraph(
-                "Apple has checked Rubis and confirms it comes from us (Developer ID, "
-                    + "notarization). Every update also carries our own digital seal, and Rubis "
-                    + "refuses an update, or a list of updates, without it.")
+                "We sign Rubis with our Apple Developer ID, and Apple has checked the release "
+                    + "for known malicious software (notarization). We also sign every update "
+                    + "and the list of updates with our own key; Rubis checks those signatures "
+                    + "before updating.")
             paragraph(
-                "The seal's key is kept on one Mac. If we lose it, updates pause for about 20 "
-                    + "days; after that Rubis offers the next version and you confirm it "
-                    + "yourself. If it is stolen, we will say so on the Rubis releases page.")
+                "The update key is kept on one of our Macs. If we lose it, automatic updates "
+                    + "may pause, and you may need to approve an update by hand.")
+            paragraph(
+                "Rubis can't yet cancel a stolen update key on its own. If the key were stolen, "
+                    + "the signature alone would no longer show that an update came from us. We "
+                    + "haven't published a procedure for that case yet.")
             paragraph(
                 "There is no simple way yet to check a downloaded Rubis installer against this "
                     + "key. We plan to add one.")
             VStack(alignment: .leading, spacing: DS.Space.sm) {
                 paragraph(
-                    "The public key of our seal (for experts):", color: DS.Color.textSecondary)
+                    "Public key for checking updates (for experts):", color: DS.Color.textSecondary)
                 DSText(
                     CheckYourselfContent.updateKey, style: .numeric, color: DS.Color.textSecondary,
                     lines: 3
@@ -179,6 +187,11 @@ struct CheckYourselfView: View {
                         "If the app isn't in Applications, change the path after A=. “No such "
                             + "file” means the app wasn't found, not that it's fake; any other "
                             + "error means the check failed.")
+                    paragraph(
+                        "If Rubis can't verify the signature of the update list for 20 days "
+                            + "after the first failure, it may offer an update for you to "
+                            + "approve by hand. The update itself still has to pass "
+                            + "verification: the same team's Developer ID and the new key.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, DS.Space.sm)
