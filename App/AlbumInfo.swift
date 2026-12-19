@@ -162,7 +162,8 @@ actor AlbumInfoService {
     /// album by …»), иначе первый — так артист-страница не подменяет альбом.
     private func fetchWikipedia(title: String, artist: String?) async -> AlbumInfo? {
         let query = [title, artist ?? "", "album"].joined(separator: " ")
-        var search = URLComponents(string: "https://en.wikipedia.org/w/rest.php/v1/search/page")
+        var search = URLComponents(
+            string: "https://\(NetworkHosts.wikipedia)/w/rest.php/v1/search/page")
         search?.queryItems = [
             URLQueryItem(name: "q", value: query),
             URLQueryItem(name: "limit", value: "3"),
@@ -172,7 +173,7 @@ actor AlbumInfoService {
             let pages = try? JSONDecoder().decode(WikiSearch.self, from: searchData).pages,
             let key = albumPage(in: pages, artist: artist)?.key,
             let summaryURL = URL(
-                string: "https://en.wikipedia.org/api/rest_v1/page/summary/"
+                string: "https://\(NetworkHosts.wikipedia)/api/rest_v1/page/summary/"
                     + (key.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? key))
         else { return nil }
 
@@ -247,7 +248,7 @@ actor AlbumInfoService {
 
     private func fetchClaude(title: String, artist: String?, year: Int?) async -> AlbumInfo? {
         guard let apiKey = apiKey(for: .claude),
-            let url = URL(string: "https://api.anthropic.com/v1/messages")
+            let url = URL(string: "https://\(NetworkHosts.anthropic)/v1/messages")
         else { return nil }
         let prompt = linerNotesPrompt(title: title, artist: artist, year: year)
 
@@ -278,7 +279,7 @@ actor AlbumInfoService {
     /// DeepSeek: OpenAI-совместимый chat/completions, Bearer-авторизация.
     private func fetchDeepSeek(title: String, artist: String?, year: Int?) async -> AlbumInfo? {
         guard let apiKey = apiKey(for: .deepseek),
-            let url = URL(string: "https://api.deepseek.com/chat/completions")
+            let url = URL(string: "https://\(NetworkHosts.deepseek)/chat/completions")
         else { return nil }
         let prompt = linerNotesPrompt(title: title, artist: artist, year: year)
 

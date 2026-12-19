@@ -20,6 +20,7 @@ struct EscapementApp: App {
             timeIntervalSince1970: Double(tv.tv_sec) + Double(tv.tv_usec) / 1_000_000)
     }
 
+    @Environment(\.openWindow) private var openWindow
     @State private var env: AppEnvironment
     @State private var media: MediaIntegration?
     @State private var menuBar: MenuBarPresence?
@@ -112,6 +113,7 @@ struct EscapementApp: App {
         .commands {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.updater.checkForUpdates() }
+                Button("Check It Yourself…") { openWindow(id: "check-it-yourself") }
             }
             CommandGroup(after: .importExport) {
                 Button("Export Albums for Ark…") { ArkExport.run(env: env) }
@@ -159,6 +161,16 @@ struct EscapementApp: App {
         .windowResizability(.contentSize)
         .keyboardShortcut("m", modifiers: [.command, .shift])
         .windowLevel(miniPlayerOnTop ? .floating : .normal)
+
+        // Экран честности: как проверить обещания плеера. Фиксированная
+        // ширина — читаемая строка; по вертикали окно прокручивается.
+        // ASSUMPTION: размеры окна — литералы, как ширина Settings (520):
+        // токенов размеров окон в DesignSystem нет.
+        Window("Check It Yourself", id: "check-it-yourself") {
+            CheckYourselfView()
+                .frame(minWidth: 580, maxWidth: 580, minHeight: 480, idealHeight: 760)
+        }
+        .windowResizability(.contentSize)
 
         #if DEBUG
         Window("Design Gallery", id: "design-gallery") {
