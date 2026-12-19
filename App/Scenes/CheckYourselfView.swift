@@ -14,7 +14,8 @@ struct CheckYourselfView: View {
                     DSText("Check It Yourself", style: .display, lines: 2)
                         .accessibilityAddTraits(.isHeader)
                     paragraph(
-                        "Don't take our word for it. Here's how to check every promise we make.",
+                        "Don't take our word for it. Here is how to check what we say. Some checks need "
+                        + "Terminal and are marked for experts.",
                         color: DS.Color.textSecondary)
                 }
                 musicSection
@@ -34,7 +35,8 @@ struct CheckYourselfView: View {
         section("1 · Does the music reach your sound device unchanged") {
             paragraph(
                 "While music plays, an indicator in the playback bar shows the route the sound "
-                    + "takes: the track's bit depth and sample rate (for example 24/96), whether Rubis "
+                    + "takes: the track's bit depth and sample rate (how many times per second the sound is "
+                    + "measured; for example 24/96), whether Rubis "
                     + "is the only app using your sound device (DAC) (Exclusive) or shares it with other apps (Shared), "
                     + "and the device's name. If the device runs at a different sample rate than "
                     + "the track, both are shown.")
@@ -71,8 +73,9 @@ struct CheckYourselfView: View {
                         value: CheckYourselfContent.verifyReceiptCommand)
                     paragraph(
                         "“OK” means the text matches the signature and the key printed in the "
-                            + "report. “FAILED” means it doesn't. “No signature” means the report "
-                            + "has no signature to check.")
+                            + "report. “FAILED” means it doesn't match. “No signature” means the report "
+                            + "has nothing to check, so nothing was verified; that is not a good "
+                            + "result.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, DS.Space.sm)
@@ -104,7 +107,9 @@ struct CheckYourselfView: View {
                 "On its own, Rubis only checks for updates and, unless you turn that off, "
                     + "downloads and installs them. Everything else stays off until you switch "
                     + "it on. Like any website, each server sees your internet address (IP "
-                    + "address).")
+                    + "address). The Terminal commands shown for experts in section 1 "
+                    + "(brew install, git clone) download software from Homebrew and GitHub; "
+                    + "Rubis does not run them.")
             ForEach(CheckYourselfContent.connections, id: \.title) { connection in
                 connectionRow(connection)
             }
@@ -130,7 +135,7 @@ struct CheckYourselfView: View {
                     "We answer for the sound only up to your sound device (DAC). Rubis can't check what the device or the amplifier does with it."
                 )
                 bullet(
-                    "If your device can't play a track at its own sample rate, Rubis either converts the sound to a rate the device can play or refuses to play the track, as you chose in Settings → Audio. If it refuses, the reason shows under the track's title."
+                    "If your device can't play a track at its own sample rate (how many times per second the sound is measured), Rubis either converts the sound to a rate the device can play or refuses to play the track, as you chose in Settings → Audio. If it refuses, the reason shows under the track's title."
                 )
                 bullet(
                     "Album notes come from Wikipedia or an AI model. They can be wrong or made up.")
@@ -155,29 +160,50 @@ struct CheckYourselfView: View {
     private var signedSection: some View {
         section("4 · Who signed the app") {
             paragraph(
-                "Apple knows who we are (Developer ID) and has checked this release for known "
-                    + "harmful software (notarization). We also sign every update "
+                "Apple knows who we are (Developer ID), and we submit our releases to Apple to be "
+                    + "checked for known harmful software (notarization). We also sign every update "
                     + "and the list of updates with our own key; Rubis checks those signatures "
                     + "before updating.")
             paragraph(
-                "The update key is kept on one of our Macs. If we lose it, automatic updates "
-                    + "may pause, and you may need to approve an update by hand.")
+                "The check for experts below examines the copy of Rubis Music installed on this "
+                    + "Mac. It shows who signed that copy and whether Apple accepts it. It prints "
+                    + "the version number but compares it with nothing, so it does not show that "
+                    + "this is the newest version.")
             paragraph(
-                "Rubis can't yet cancel a stolen update key on its own. If the key were stolen, "
-                    + "the signature alone would no longer show that an update came from us. We "
-                    + "haven't published a procedure for that case yet.")
+                "The update key is kept on one of our Macs. If we lose it, automatic updates "
+                    + "may pause; the expert section below says what then.")
+            paragraph(
+                "A signature only shows that whoever holds the update key signed the update. If "
+                    + "the key were stolen, a bad update signed with it would still pass Rubis's "
+                    + "check, and unless you turn off automatic installing in Settings → General "
+                    + "→ Updates, Rubis would install it by itself. Rubis can't yet cancel a "
+                    + "stolen key on its own, and we haven't published a procedure for that "
+                    + "case yet.")
+            paragraph(
+                "Nothing on this screen can show whether your copy is the newest release. That "
+                    + "alone is not a sign of trouble. A check that says it could not run, or "
+                    + "“No signature”, is not a good result: it shows nothing either way.")
+            paragraph(
+                "If a check could not run or could not download something, check your internet "
+                    + "connection and try once more. If it says FAILED or the result does not "
+                    + "match, do not install or open that file, and do not keep trying until it "
+                    + "passes. Tell the project: Issues at github.com/Di-kairos/Rubis (answers "
+                    + "come when time allows).")
             paragraph(
                 "There is no simple way yet for you to check a downloaded Rubis installer against this "
                     + "key. We plan to add one.")
             VStack(alignment: .leading, spacing: DS.Space.sm) {
                 paragraph(
-                    "Public key for checking updates (for experts):", color: DS.Color.textSecondary)
+                    "Public key for checking updates (for experts). It is read from the app that is "
+                        + "running now, and a fake app could show a different key, so it can't prove "
+                        + "the app is genuine:", color: DS.Color.textSecondary)
                 DSText(
                     CheckYourselfContent.updateKey, style: .numeric, color: DS.Color.textSecondary,
                     lines: 3
                 )
                 .textSelection(.enabled)
                 CopyButton(title: "Copy Key", value: CheckYourselfContent.updateKey)
+                    .disabled(!CheckYourselfContent.hasUpdateKey)
             }
             .accessibilityElement(children: .contain)
             DisclosureGroup {
@@ -187,13 +213,15 @@ struct CheckYourselfView: View {
                         title: "Copy Check Command", value: CheckYourselfContent.verifyAppCommand)
                     paragraph(
                         "If the app isn't in Applications, change the path after A=. “No such "
-                            + "file” means the app wasn't found, not that it's fake; any other "
-                            + "error means the check failed.")
+                            + "file” means the app wasn't found, so nothing was checked; that is "
+                            + "not a good result, but it doesn't mean the app is fake. Any other "
+                            + "error means this copy did not pass.")
                     paragraph(
                         "If Rubis can't verify the signature of the update list for 20 days "
                             + "after the first failure, it may offer an update for you to "
                             + "approve by hand. The update itself still has to pass "
-                            + "verification: the same team's Developer ID and the new key.")
+                            + "verification: normally the key built into this copy; if that key "
+                            + "was lost, the same team's Developer ID and a new key.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, DS.Space.sm)

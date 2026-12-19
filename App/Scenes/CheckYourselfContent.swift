@@ -29,7 +29,9 @@ enum CheckYourselfContent {
                 + "version. Unless you turn it off, Rubis also downloads and installs the "
                 + "update. Change this in Settings → General → Updates.",
             hosts: [NetworkHosts.updateFeed, NetworkHosts.updateDownload],
-            hostsNote: "The update itself downloads from GitHub's file servers."),
+            hostsNote: "The update list comes from the first address; the update itself "
+                + "starts at github.com, where the project's releases are (GitHub may pass "
+                + "the download on to another of its servers)."),
         AppConnection(
             title: "Album notes",
             when: "Off until you switch it on. Then Rubis looks up the album's title and artist "
@@ -56,8 +58,13 @@ enum CheckYourselfContent {
     /// Ключ подписи обновлений из бандла (Info.plist, SUPublicEDKey).
     static var updateKey: String {
         (Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String)
-            ?? "Not available in this build"
+            ?? keyPlaceholder
     }
+
+    static let keyPlaceholder = "Not available in this build"
+
+    /// Кнопка «Copy Key» не должна копировать заглушку.
+    static var hasUpdateKey: Bool { updateKey != keyPlaceholder }
 
     /// Тесты проигрывателя: README «Verify» — loopback BlackHole и сгенерированные фикстуры.
     static let verifyPlayerCommand = """
