@@ -190,8 +190,9 @@ https://github.com/Di-kairos/rubis-releases/releases/tag/v0.11.0
   Application → Export → `.p12` с паролем → на второй машине двойной клик.
   Профиль нотаризации завести заново:
   `xcrun notarytool store-credentials rubis --key <AuthKey_XXX.p8> --key-id <KEY_ID> --issuer <ISSUER_ID>`
-- Порядок публикации неизменен: ассет → сверка SHA256 скачанного файла → push
-  appcast. `gh release create` режется предохранителем через раз — пробовать
+- Порядок публикации: ассет → сверка SHA256 скачанного файла → правка appcast →
+  `Tools/sign-appcast.sh ../rubis-releases/appcast.xml <dmg>` (D-033; без подписи
+  обновления у всех встанут) → push appcast. `gh release create` режется предохранителем через раз — пробовать
   самому, доводить до конца без владельца
 
 ## Ждёт решения владельца
