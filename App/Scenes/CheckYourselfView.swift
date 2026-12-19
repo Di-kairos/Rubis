@@ -108,8 +108,9 @@ struct CheckYourselfView: View {
                     + "downloads and installs them. Everything else stays off until you switch "
                     + "it on. Like any website, each server sees your internet address (IP "
                     + "address). The Terminal commands shown for experts in section 1 "
-                    + "(brew install, git clone) download software from Homebrew and GitHub; "
-                    + "Rubis does not run them.")
+                    + "(brew install, git clone) download software from Homebrew and GitHub and "
+                    + "install an audio driver; they may ask for your Mac password. Rubis does "
+                    + "not run them; skip them unless you know Terminal.")
             ForEach(CheckYourselfContent.connections, id: \.title) { connection in
                 connectionRow(connection)
             }
@@ -181,13 +182,15 @@ struct CheckYourselfView: View {
                     + "case yet.")
             paragraph(
                 "Nothing on this screen can show whether your copy is the newest release. That "
-                    + "alone is not a sign of trouble. A check that says it could not run, or "
+                    + "alone is not a sign of trouble. To see whether a newer version exists, "
+                    + "use Check now in Settings → General → Updates. A check that says it could not run, or "
                     + "“No signature”, is not a good result: it shows nothing either way.")
             paragraph(
                 "If a check could not run or could not download something, check your internet "
-                    + "connection and try once more. If it says FAILED or the result does not "
-                    + "match, do not install or open that file, and do not keep trying until it "
-                    + "passes. Tell the project: Issues at github.com/Di-kairos/Rubis (answers "
+                    + "connection and try once more. If the receipt check says FAILED, a result "
+                    + "does not match, or the check for experts prints an error other than "
+                    + "“No such file”, do not install anything from the same source and do not "
+                    + "keep trying until it passes. Tell the project: Issues at github.com/Di-kairos/Rubis (answers "
                     + "come when time allows).")
             paragraph(
                 "There is no simple way yet for you to check a downloaded Rubis installer against this "
