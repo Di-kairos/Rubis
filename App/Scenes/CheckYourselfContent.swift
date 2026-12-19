@@ -34,8 +34,8 @@ enum CheckYourselfContent {
             title: "Album notes",
             when: "Off until you switch it on. Then Rubis looks up the album's title and artist "
                 + "on Wikipedia and keeps what it finds on this Mac. If nothing is found, it "
-                + "may ask again later. If you added your own access key, the AI service you "
-                + "chose gets the title, artist and year.",
+                + "may ask again later. If you added your own access key (a code an AI service gives you), "
+                + "that service gets the title, artist and year.",
             hosts: [NetworkHosts.wikipedia, NetworkHosts.anthropic, NetworkHosts.deepseek],
             hostsNote: nil),
         AppConnection(
@@ -43,7 +43,8 @@ enum CheckYourselfContent {
             when: "Only if you added one in Settings → Server, or press Test connection there. "
                 + "Rubis signs in with your username and asks the server for the list of "
                 + "music, cover art and the tracks you play; the next track may be fetched in "
-                + "advance. Your password itself is not sent; a code made from it is.",
+                + "advance. Your password is never sent as you typed it; Rubis sends a scrambled "
+                + "code made from it.",
             hosts: [],
             hostsNote: "Goes to the address you entered."),
     ]
@@ -139,6 +140,6 @@ struct CopyButton: View {
         } label: {
             Text(copied ? "Copied" : title)
         }
-        .accessibilityLabel(copied ? "Copied" : title)
+        .accessibilityLabel(title)
     }
 }

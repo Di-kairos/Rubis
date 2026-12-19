@@ -139,7 +139,7 @@ Requires macOS 15 or newer on Apple silicon.
 
 ## Scope & limitations
 
-The same list lives in the app under **Rubis Music → Check It Yourself…**, next
+The same list lives in the app under **Rubis Music → Check It Yourself**, next
 to the commands that check each claim.
 
 - **Bit-perfect ends at the DAC's input.** What the DAC and the amplifier do

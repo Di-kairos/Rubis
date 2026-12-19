@@ -34,8 +34,8 @@ struct CheckYourselfView: View {
         section("1 · Does the music reach your sound device unchanged") {
             paragraph(
                 "While music plays, an indicator in the playback bar shows the route the sound "
-                    + "takes: the track's bit depth and sample rate, whether Rubis has your sound "
-                    + "device (DAC) to itself (Exclusive) or shares it with other apps (Shared), "
+                    + "takes: the track's bit depth and sample rate (for example 24/96), whether Rubis "
+                    + "is the only app using your sound device (DAC) (Exclusive) or shares it with other apps (Shared), "
                     + "and the device's name. If the device runs at a different sample rate than "
                     + "the track, both are shown.")
             paragraph(
@@ -43,8 +43,8 @@ struct CheckYourselfView: View {
                     + "sound to arrive exactly as it is stored in the file. No means Rubis can't "
                     + "confirm that.")
             paragraph(
-                "To keep a report of that route, choose Copy receipt, or Save… to save it as a "
-                    + "file.")
+                "In the window that opens, choose Copy receipt to keep a report of that route, "
+                    + "or Save… to save it as a file.")
             paragraph(
                 "What this doesn't prove: when it can, Rubis signs the report with a key created "
                     + "on this Mac. The signature lets you check that the text wasn't changed "
@@ -109,8 +109,8 @@ struct CheckYourselfView: View {
                 connectionRow(connection)
             }
             paragraph(
-                "Settings → Network keeps up to 1,000 recent entries about Rubis going online. "
-                    + "One entry may cover several requests. The log stays on this Mac; Clear "
+                "Settings → Network lists up to 1,000 of the latest times Rubis went online. "
+                    + "One line may stand for several requests. The log stays on this Mac; Clear "
                     + "log empties it.")
             Button("Open Network Log") {
                 // Settings открывается на той вкладке, что записана в настройках.
@@ -130,19 +130,21 @@ struct CheckYourselfView: View {
                     "We answer for the sound only up to your sound device (DAC). Rubis can't check what the device or the amplifier does with it."
                 )
                 bullet(
-                    "If your device can't play a track's sample rate, Rubis either converts the sound to a rate the device supports or refuses to play the track, as you chose in Settings → Audio. A refusal is shown under the track's title."
+                    "If your device can't play a track at its own sample rate, Rubis either converts the sound to a rate the device can play or refuses to play the track, as you chose in Settings → Audio. If it refuses, the reason shows under the track's title."
                 )
                 bullet(
                     "Album notes come from Wikipedia or an AI model. They can be wrong or made up.")
                 bullet(
                     "Rubis doesn't back up your music or its library. If a file disappears, its line in the library is dimmed; Rubis can't bring the file back."
                 )
-                bullet("Rubis doesn't edit tags, rip CDs or convert files.")
+                bullet(
+                    "Rubis doesn't edit track information (tags), copy CDs to your Mac or convert files."
+                )
                 bullet(
                     "The network log shows only what Rubis itself recorded. It doesn't block connections."
                 )
                 bullet(
-                    "Access keys for album notes and your server password are kept in your Mac's protected storage (Keychain). Rubis deletes them from there when you clear the key or remove the server. It doesn't sync them or back them up."
+                    "Access keys for album notes and your server password are kept in your Mac's protected storage (Keychain). Rubis deletes them from there when you clear the key or remove the server. It doesn't copy them to other devices or back them up."
                 )
             }
         }
@@ -153,8 +155,8 @@ struct CheckYourselfView: View {
     private var signedSection: some View {
         section("4 · Who signed the app") {
             paragraph(
-                "We sign Rubis with our Apple Developer ID, and Apple has checked the release "
-                    + "for known malicious software (notarization). We also sign every update "
+                "Apple knows who we are (Developer ID) and has checked this release for known "
+                    + "harmful software (notarization). We also sign every update "
                     + "and the list of updates with our own key; Rubis checks those signatures "
                     + "before updating.")
             paragraph(
@@ -165,7 +167,7 @@ struct CheckYourselfView: View {
                     + "the signature alone would no longer show that an update came from us. We "
                     + "haven't published a procedure for that case yet.")
             paragraph(
-                "There is no simple way yet to check a downloaded Rubis installer against this "
+                "There is no simple way yet for you to check a downloaded Rubis installer against this "
                     + "key. We plan to add one.")
             VStack(alignment: .leading, spacing: DS.Space.sm) {
                 paragraph(
@@ -255,7 +257,6 @@ struct CheckYourselfView: View {
                 paragraph(note, color: DS.Color.textSecondary)
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
     private func claimRow(_ claim: String, place: String) -> some View {
@@ -265,7 +266,7 @@ struct CheckYourselfView: View {
                 .textSelection(.enabled)
                 // ASSUMPTION: ширина колонки «место в коде» — под самую длинную
                 // строку таблицы; токена ширины колонок в DesignSystem нет.
-                .frame(width: 210, alignment: .leading)
+                .frame(width: 256, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
     }

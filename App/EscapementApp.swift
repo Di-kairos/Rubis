@@ -113,7 +113,7 @@ struct EscapementApp: App {
         .commands {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.updater.checkForUpdates() }
-                Button("Check It Yourself…") { openWindow(id: "check-it-yourself") }
+                Button("Check It Yourself") { openWindow(id: "check-it-yourself") }
             }
             CommandGroup(after: .importExport) {
                 Button("Export Albums for Ark…") { ArkExport.run(env: env) }
