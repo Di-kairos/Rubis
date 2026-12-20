@@ -6,8 +6,8 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.10 (41)"
-head: "fd56bbd"
-tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 26/26; app Debug without warnings (Xcode 27)"
+head: "4686231"
+tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 29/29; app Debug without warnings (Xcode 27)"
 last_session: 27
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
@@ -70,7 +70,8 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`fd56bbd`](https://github.com/Di-kairos/Rubis/commit/fd56bbd) —
+Текущий HEAD: [`4686231`](https://github.com/Di-kairos/Rubis/commit/4686231) —
+`Merge branch 'feat/check-it-yourself': Check It Yourself screen (honesty contract, Pack 2b)` (2026-12-20, MacBook; EscapementTests 29/29, app Debug собран; D-034; клики, клавиатура и VoiceOver не проверены, украинской локали нет; не в релизе). Перед ним [`fd56bbd`](https://github.com/Di-kairos/Rubis/commit/fd56bbd) —
 `merge: signed update feed and appcast signing gate (D-033)` (2026-12-19, MacBook; app Debug собран, проверено на Sparkle 2.9.6 и 26 случаях скрипта; не в релизе — перед 0.11.11 подписать живую ленту). Перед ним [`1401e3d`](https://github.com/Di-kairos/Rubis/commit/1401e3d) —
 `fix(app): double-click plays even if the mouse twitched on the first press` (2026-12-18, MacBook; EscapementTests 26/26, проверено на Debug-стенде; не в релизе). Перед ним [`ae17c74`](https://github.com/Di-kairos/Rubis/commit/ae17c74) —
 `feat(app): volume keys drive the DAC's hardware volume via an event tap (D-031)` (2026-12-18, MacBook; PlaybackEngine 79/79, EscapementTests 26/26, audio-verify 24/24; живьём на QX13 не проверено, не в релизе). Перед ним [`05753c0`](https://github.com/Di-kairos/Rubis/commit/05753c0) —
