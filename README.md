@@ -113,7 +113,7 @@ Requires macOS 15 or newer on Apple silicon.
   stops matching:
 
   ```bash
-  "/Applications/Rubis Music.app/Contents/MacOS/audio-verify" --verify-receipt receipt.txt
+  "/Applications/Rubis Music.app/Contents/MacOS/audio-verify" --verify-receipt signal-path.txt
   ```
 
   It proves the text was not altered after it was issued, and that two receipts
@@ -125,16 +125,54 @@ Requires macOS 15 or newer on Apple silicon.
 - **A private history** — what you played, kept in a file on your Mac: top
   artists, top tracks, a recent feed, and one button that erases it.
 - **Every outgoing request, listed** — Settings → Network names each connection
-  the app has made: host, reason, outcome, bytes. On a clean install the list is
-  empty.
+  the app has made: host, reason, outcome, bytes. On a clean install it holds
+  the update check and nothing else.
 - **Liner notes** — an optional note about the playing album, from Wikipedia and,
   for records Wikipedia does not cover, from Claude or DeepSeek with your own API
-  key. Off by default: the app makes no network call you did not ask for.
+  key. Off by default: apart from the update check, the app makes no network
+  call you did not ask for.
 - **The usual comforts** — playlists, queue with shuffle and repeat, media keys,
   Now Playing as a full-window screen, mini player, optional menu bar presence,
   position restored across launches.
 - **Self-updating** — Sparkle 2, EdDSA-signed feed in
   [rubis-releases](https://github.com/Di-kairos/rubis-releases).
+
+## Scope & limitations
+
+The same list lives in the app under **Rubis Music → Check It Yourself**, next
+to the commands that check each claim.
+
+- **Bit-perfect ends at the DAC's input.** What the DAC and the amplifier do
+  with the signal is theirs. The "Bit-perfect: yes" line is computed from what
+  macOS reports about the device, not measured at its output; `audio-verify`
+  measures a loopback through BlackHole, not your DAC.
+- **A rate the DAC cannot play** is either resampled or refused, as set in
+  Settings → Audio. Resampling is shown in the badge; a refusal is shown under
+  the track title.
+- **The receipt is signed with a key on your Mac.** It shows the text was not
+  edited after signing. It does not certify the binary, and when the keychain
+  is unavailable the receipt carries a fingerprint instead of a signature.
+- **Updates.** The app checks for updates on its own at launch and about once
+  an hour, and downloads and installs them unless you turn that off. The feed
+  and every image are signed with one EdDSA key kept on one Mac. If that key is
+  lost, signed updates stop; after 20 days of failed feed verification Sparkle
+  may offer an update for manual approval, and that update still has to carry
+  our Developer ID and the new key. There is no key revocation and no published
+  procedure for a stolen key yet. A signed feed is not proof of freshness: an
+  old signed feed can be replayed.
+- **No standalone verifier yet** for checking a downloaded image against the
+  update key. Gatekeeper and `codesign` check the Developer ID signature.
+- **The network log is not a firewall.** It lists what the app's own code
+  recorded, the last 1,000 entries. An update shows as one entry per check: the
+  download that follows goes to GitHub's file servers and is not listed
+  separately.
+- **Album notes can be wrong or invented.** They come from Wikipedia or a
+  language model. A lookup that finds nothing may be repeated later.
+- **A Subsonic server** gets your username and a salted MD5 token derived from
+  the password, as the protocol defines. Over plain `http://` that token and
+  your traffic are readable on the network; use `https://`.
+- **Not a tag editor, ripper, converter or backup.** A file that disappears is
+  dimmed in the library, not restored.
 
 ## Design — Jewel Box
 

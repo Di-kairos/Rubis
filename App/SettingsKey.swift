@@ -8,6 +8,8 @@ enum SettingsKey {
     static let miniPlayerOnTop = "ui.miniPlayerOnTop"
     static let globalMediaKeys = "keys.globalMediaKeys"
     static let appearance = "ui.appearance"
+    /// Открытая вкладка Settings — чтобы другой экран мог привести на нужную.
+    static let settingsTab = "ui.settingsTab"
     /// Потолок кэша скачанных с сервера треков, в гигабайтах (SPEC §6.2).
     static let streamCacheSizeGB = "server.streamCacheSizeGB"
     /// UID устройств, про которые владелец подтвердил разбор DoP. Читают
@@ -46,4 +48,9 @@ enum AppAppearance: String, CaseIterable, Identifiable {
     static func apply(_ rawValue: String) {
         NSApp.appearance = (AppAppearance(rawValue: rawValue) ?? .system).nsAppearance
     }
+}
+
+/// Вкладки Settings (SPEC §8).
+enum SettingsTab: String {
+    case general, library, audio, server, network, keys
 }

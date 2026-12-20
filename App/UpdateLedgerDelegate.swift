@@ -18,7 +18,7 @@ final class UpdateLedgerDelegate: NSObject, SPUUpdaterDelegate {
         didFinishUpdateCycleFor updateCheck: SPUUpdateCheck,
         error: (any Error)?
     ) {
-        let host = updater.feedURL?.host ?? "raw.githubusercontent.com"
+        let host = updater.feedURL?.host ?? NetworkHosts.updateFeedFallback
         // «Обновлений нет» Sparkle отдаёт ошибкой — но запрос при этом прошёл.
         // Считать его неуспехом значило бы врать в панели: связь была.
         let succeeded =

@@ -13,21 +13,28 @@ struct SettingsScene: View {
     /// Sparkle приходит из приложения: обновления настраиваются здесь, а
     /// живёт контроллер там же, где создан (без синглтонов).
     let updater: SPUUpdater
+    @AppStorage(SettingsKey.settingsTab) private var tab = SettingsTab.general
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             GeneralSettings(updater: updater)
                 .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(SettingsTab.general)
             LibrarySettings()
                 .tabItem { Label("Library", systemImage: "folder") }
+                .tag(SettingsTab.library)
             AudioSettings()
                 .tabItem { Label("Audio", systemImage: "hifispeaker") }
+                .tag(SettingsTab.audio)
             ServerSettings()
                 .tabItem { Label("Server", systemImage: "server.rack") }
+                .tag(SettingsTab.server)
             NetworkSettings()
                 .tabItem { Label("Network", systemImage: "antenna.radiowaves.left.and.right") }
+                .tag(SettingsTab.network)
             KeysSettings()
                 .tabItem { Label("Keys", systemImage: "keyboard") }
+                .tag(SettingsTab.keys)
         }
         .frame(width: 520)
     }
