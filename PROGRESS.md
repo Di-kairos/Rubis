@@ -8,10 +8,11 @@ stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.10 (41)"
 head: "4686231"
 tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 29/29; app Debug without warnings (Xcode 27)"
-last_session: 27
+last_session: 28
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Сессия 28 закрыта 2026-12-21 (MacBook): отчёт docs/sessions/progress-report-session28.md, kickoff SESSION_29_KICKOFF.md. Фокус 29: релиз 0.11.11 (сначала подписать живую ленту, D-033), живые проверки на QX13 (клавиши громкости, двойной клик, 9.6, DSD128 с DoP), затем Albums — три вида (D-030) и Album Radio (D-028)"
   - "Подписанная лента обновлений (D-033, ark-hub D-008) — fd56bbd (merge 7818af3 + 43255bf): SURequireSignedFeed + SUVerifyUpdateBeforeExtraction + SUSignedFeedFailureExpirationInterval=1728000; Tools/sign-appcast.sh подписывает ленту только после сверки ключа, прошлой редакции и верхнего выпуска с DMG. Проверено на настоящем Sparkle 2.9.6 и 26 случаях скрипта; Codex adversarial xhigh, 5 заходов. ПЕРЕД ВЫПУСКОМ 0.11.11: сначала подписать живую ленту (Tools/sign-appcast.sh ../rubis-releases/appcast.xml <dmg 0.11.10>), push, и только потом публиковать сборку; дальше каждая правка appcast — через скрипт. Не проверено: живое обновление 0.11.10 → 0.11.11 → следующая. Не в релизе"
   - "Двойной клик в альбоме/Tracks/плейлисте иногда не срабатывал — 1401e3d: primaryAction SwiftUI List теряет двойной клик при дрожании мыши на 2 pt (не .draggable; голый NSTableView принимает). onRowDoubleClick — монитор NSEvent по clickCount. Проверено на Debug-стенде (дрожание, чистый, одиночный, меню); EscapementTests 26/26. Не в релизе — в 0.11.11"
   - "Клавиши громкости → ЦАП (D-031) — ae17c74: активный CGEventTap вместо глобального монитора, тот же тумблер Accessibility («Media and volume keys»). Перехват только когда Rubis играет/на паузе на устройстве в hog с аппаратной ручкой: ±1/16 (⌥⇧ 1/64), Mute через kAudioDevicePropertyMute; иначе клавиша у системы. Слайдер транспорт-бара идёт следом. PlaybackEngine 79/79, EscapementTests 26/26, audio-verify 24/24, сборка без предупреждений. Живьём на QX13 не проверено (acceptance TASKS). Не в релизе — в 0.11.11"
@@ -60,8 +61,8 @@ links:
   tasks: TASKS.md
   handoff: HANDOFF.md
   releases: https://github.com/Di-kairos/rubis-releases
-  latest_report: docs/sessions/progress-report-session25.md
-  latest_kickoff: docs/sessions/SESSION_28_KICKOFF.md
+  latest_report: docs/sessions/progress-report-session28.md
+  latest_kickoff: docs/sessions/SESSION_29_KICKOFF.md
   audit: AUDIT_PLAYER_2026-09-12.md
   audit_response: AUDIT_RESPONSE_2026-09-12.md
 ---
