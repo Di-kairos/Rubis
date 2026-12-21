@@ -53,8 +53,10 @@ keychain=$("$bin/generate_keys" -p) || fail "cannot read the public key from the
 # же содержимое. Каталог рядом с лентой — замена в конце будет переименованием
 # внутри одной файловой системы.
 work="$(mktemp -d "$releases/.sign-appcast.XXXXXX")"
-mount="$work/mount"
-trap 'hdiutil detach "$mount" -force -quiet 2>/dev/null || true; rm -rf "$work"' EXIT
+# The mount point lives on the system volume: a volume with ownership disabled
+# (an external drive) refuses to mount an image onto its folders.
+mount="$(mktemp -d)"
+trap 'hdiutil detach "$mount" -force -quiet 2>/dev/null || true; rmdir "$mount" 2>/dev/null || true; rm -rf "$work"' EXIT
 cp "$appcast" "$work/original.xml"
 cp "$work/original.xml" "$work/appcast.xml"
 snapshot="$work/appcast.xml"
@@ -160,7 +162,6 @@ if [[ -n "$dmg" ]]; then
     "$bin/sign_update" --verify "$image" "$signature" >/dev/null || fail "top item signature does not match $dmg"
     # Подпись верна для байтов — но тот ли это выпуск, знает только приложение
     # внутри: старый образ под новым номером прошёл бы всё, что выше.
-    mkdir "$mount"
     hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$image" >/dev/null || fail "cannot mount $dmg"
     inner="$mount/Rubis Music.app/Contents/Info.plist"
     # Sparkle wants both as strings; the marker keeps a trailing newline inside the value visible.
