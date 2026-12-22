@@ -74,7 +74,7 @@ links:
 ## Текущее состояние
 
 Текущий HEAD: [`bb36eed`](https://github.com/Di-kairos/Rubis/commit/bb36eed) —
-`docs(decisions): D-035 key rotation mode, design agreed, no code yet`. Последний код — `c0a4fbb`
+`docs(decisions): D-035 status — code on wip/key-rotation, reviewed statically, tests not run`. Последний код — `c0a4fbb`
 `feat(check-it-yourself): Ukrainian text for the Check It Yourself screen` (первая локализация: украинский только для
 этого экрана, отдельная таблица `CheckYourself.xcstrings`; EscapementTests 30/30; ревью Codex `gpt-6.2-sol`: Needs
 changes → Approve; не в релизе). Перед ним `fb26913` (пошаговая фраза «как сообщить») и `9f911ae` (совет на случай сбоев
