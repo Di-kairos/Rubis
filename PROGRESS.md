@@ -6,7 +6,7 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.11 (42)"
-head: "9f911ae"
+head: "c0a4fbb"
 tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 29/29; app Debug without warnings (Xcode 27)"
 last_session: 29
 last_reviewed: 2026-10-05
@@ -73,9 +73,11 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`9f911ae`](https://github.com/Di-kairos/Rubis/commit/9f911ae) —
-`fix(check-it-yourself): separate advice for each kind of failed check` (текст экрана, не в релизе; EscapementTests 29/29;
-ревью Codex `gpt-6.2-sol`, два прохода). Перед ним [`aff9b84`](https://github.com/Di-kairos/Rubis/commit/aff9b84) —
+Текущий HEAD: [`c0a4fbb`](https://github.com/Di-kairos/Rubis/commit/c0a4fbb) —
+`feat(check-it-yourself): Ukrainian text for the Check It Yourself screen` (первая локализация: украинский только для
+этого экрана, отдельная таблица `CheckYourself.xcstrings`; EscapementTests 30/30; ревью Codex `gpt-6.2-sol`: Needs
+changes → Approve; не в релизе). Перед ним `fb26913` (пошаговая фраза «как сообщить») и `9f911ae` (совет на случай сбоев
+разделён). Перед ними [`aff9b84`](https://github.com/Di-kairos/Rubis/commit/aff9b84) —
 `chore(release): version 0.11.11 (42)`. Выпущена **0.11.11** (build 42) 2026-12-21 с MacBook: нотаризация Accepted, скачанный образ `accepted / Notarized Developer ID`, sha256 `34d97b84…`, appcast [`9e303fb`](https://github.com/Di-kairos/rubis-releases/commit/9e303fb) подписан и сверен по живой ссылке; живое обновление 0.11.10 → 0.11.11 не проверено. Перед ним [`be5a782`](https://github.com/Di-kairos/Rubis/commit/be5a782) —
 `fix(tools): mount the image off the releases volume in sign-appcast.sh`. Перед ним [`4686231`](https://github.com/Di-kairos/Rubis/commit/4686231) —
 `Merge branch 'feat/check-it-yourself': Check It Yourself screen (honesty contract, Pack 2b)` (2026-12-20, MacBook; EscapementTests 29/29, app Debug собран; D-034; клики, клавиатура и VoiceOver не проверены, украинской локали нет; не в релизе). Перед ним [`fd56bbd`](https://github.com/Di-kairos/Rubis/commit/fd56bbd) —
