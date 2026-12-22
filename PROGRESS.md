@@ -8,10 +8,11 @@ stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.11 (42)"
 head: "aff9b84"
 tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 29/29; app Debug without warnings (Xcode 27)"
-last_session: 28
+last_session: 29
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Сессия 29 закрыта 2026-12-21 (MacBook): отчёт docs/sessions/progress-report-session29.md, kickoff SESSION_30_KICKOFF.md. Фокус 30: итог живого обновления 0.11.10 → 0.11.11 у владельца, затем Albums — три вида (D-030) и Album Radio (D-028); при подключённом QX13 — клавиши громкости, двойной клик, 9.6, DSD128 с DoP"
   - "Релиз 0.11.11 (42) опубликован 2026-12-21 (MacBook) из aff9b84: RUBIS_RELEASE=1 make-dmg, пакеты зелёные, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 34d97b84…, 12928909 байт. Порядок D-033 выдержан: сначала подписана живая лента 0.11.10 (appcast b282902), затем выпуск (appcast 9e303fb, item 42) — обе редакции сверены по живой ссылке и проходят sign_update --verify. В нём: клавиши громкости → ЦАП (ae17c74, D-031), двойной клик по строке (1401e3d), DISCSUBTITLE (05753c0, D-032), подписанная лента (fd56bbd, D-033), Check It Yourself (4686231, D-034). sign-appcast.sh падал на X10 (hdiutil не монтирует на том без владельцев) — be5a782, точка монтирования в системном temp; правка без ревью Codex. Не проверено: живое обновление 0.11.10 → 0.11.11 и следующее с 0.11.11 (первое по обязательной подписи); на QX13 — клавиши громкости и Mute, двойной клик, 9.6, DSD128 с DoP. Дальше: Albums — три вида (D-030), Album Radio (D-028)"
   - "Сессия 28 закрыта 2026-12-21 (MacBook): отчёт docs/sessions/progress-report-session28.md, kickoff SESSION_29_KICKOFF.md. Фокус 29: релиз 0.11.11 (сначала подписать живую ленту, D-033), живые проверки на QX13 (клавиши громкости, двойной клик, 9.6, DSD128 с DoP), затем Albums — три вида (D-030) и Album Radio (D-028)"
   - "Подписанная лента обновлений (D-033, ark-hub D-008) — fd56bbd (merge 7818af3 + 43255bf): SURequireSignedFeed + SUVerifyUpdateBeforeExtraction + SUSignedFeedFailureExpirationInterval=1728000; Tools/sign-appcast.sh подписывает ленту только после сверки ключа, прошлой редакции и верхнего выпуска с DMG. Проверено на настоящем Sparkle 2.9.6 и 26 случаях скрипта; Codex adversarial xhigh, 5 заходов. ПЕРЕД ВЫПУСКОМ 0.11.11: сначала подписать живую ленту (Tools/sign-appcast.sh ../rubis-releases/appcast.xml <dmg 0.11.10>), push, и только потом публиковать сборку; дальше каждая правка appcast — через скрипт. Не проверено: живое обновление 0.11.10 → 0.11.11 → следующая. Не в релизе"
@@ -62,8 +63,8 @@ links:
   tasks: TASKS.md
   handoff: HANDOFF.md
   releases: https://github.com/Di-kairos/rubis-releases
-  latest_report: docs/sessions/progress-report-session28.md
-  latest_kickoff: docs/sessions/SESSION_29_KICKOFF.md
+  latest_report: docs/sessions/progress-report-session29.md
+  latest_kickoff: docs/sessions/SESSION_30_KICKOFF.md
   audit: AUDIT_PLAYER_2026-09-12.md
   audit_response: AUDIT_RESPONSE_2026-09-12.md
 ---
