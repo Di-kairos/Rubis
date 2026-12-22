@@ -199,8 +199,8 @@ struct CheckYourselfView: View {
                     + "“No such file”, this copy did not pass: do not install anything from the "
                     + "place you got it.")
             paragraph(
-                "In each of these cases, tell the project: Issues at github.com/Di-kairos/Rubis "
-                    + "(answers come when time allows).")
+                "To report it, open github.com/Di-kairos/Rubis, choose Issues, and describe "
+                    + "what happened. It may take us a while to reply.")
             paragraph(
                 "There is no simple way yet for you to check a downloaded Rubis installer against this "
                     + "key. We plan to add one.")
