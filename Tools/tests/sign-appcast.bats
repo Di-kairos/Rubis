@@ -21,11 +21,12 @@ ITEM41_SIG="/6UnTNrPHnh+ERlGd0f7KO+YyvC40sNY6vUq5KmdokL1rjlwnB3jvfdlm5Jd506CERzI
 
 setup_file() {
     local c
+    BIN=""
     for c in "$HOME"/Library/Developer/Xcode/DerivedData/Escapement-*/SourcePackages/artifacts/sparkle/Sparkle/bin; do
         [[ "$(shasum -a 256 "$c/sign_update" | cut -d' ' -f1)" == bfb52400c3da18bb4c251ac4818c2c2e1e31c2e649a45b31c11109b6e57b34ad
-            && "$(shasum -a 256 "$c/generate_keys" | cut -d' ' -f1)" == 2d18ed3a9c744e58150513d9b2e3c2eb76fd0b9621e3e4678d46dd972547e8fe ]] && BIN="$c"
+            && "$(shasum -a 256 "$c/generate_keys" | cut -d' ' -f1)" == 2d18ed3a9c744e58150513d9b2e3c2eb76fd0b9621e3e4678d46dd972547e8fe ]] && { BIN="$c"; break; }
     done
-    [[ -n "${BIN:-}" ]]
+    [[ -n "$BIN" ]]
     local id="rubis-test-$(date +%s)-$RANDOM"
     export BIN OLD="$id-old" NEW="$id-new" OTHER="$id-other"
     export FIX="$BATS_FILE_TMPDIR/fixtures"
@@ -166,7 +167,9 @@ t2_scene() { scene "$NEW_PUB" "$OLD"; record cutover "$OLD_PUB" "$NEW_PUB" - "$N
     [ "$status" -eq 0 ] || { echo "$output"; false; }
     [[ "$output" == *"appcast signed and verified with the app's key"* ]]
     lim 20 "$BIN/sign_update" --account "$OLD" --verify "$L/appcast.xml"
-    if lim 20 "$BIN/sign_update" --account "$OTHER" --verify "$L/appcast.xml" 2>/dev/null; then return 1; fi
+    # Чужой ключ: именно несовпадение, а не таймаут и не сбой связки.
+    run -1 lim 20 "$BIN/sign_update" --account "$OTHER" --verify "$L/appcast.xml"
+    [[ "$output" == *"failed to pass signing verification"* ]]
     no_leftovers
 }
 
