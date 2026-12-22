@@ -6,7 +6,7 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.11 (42)"
-head: "bb36eed"
+head: "aa26cea"
 tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 29/29; app Debug without warnings (Xcode 27)"
 last_session: 29
 last_reviewed: 2026-10-05
@@ -73,7 +73,7 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`bb36eed`](https://github.com/Di-kairos/Rubis/commit/bb36eed) —
+Текущий HEAD: [`aa26cea`](https://github.com/Di-kairos/Rubis/commit/aa26cea) —
 `docs(decisions): D-035 status — code on wip/key-rotation, reviewed statically, tests not run`. Последний код — `c0a4fbb`
 `feat(check-it-yourself): Ukrainian text for the Check It Yourself screen` (первая локализация: украинский только для
 этого экрана, отдельная таблица `CheckYourself.xcstrings`; EscapementTests 30/30; ревью Codex `gpt-6.2-sol`: Needs
