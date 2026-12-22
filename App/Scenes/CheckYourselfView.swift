@@ -186,12 +186,21 @@ struct CheckYourselfView: View {
                     + "use Check now in Settings → General → Updates. A check that says it could not run, or "
                     + "“No signature”, is not a good result: it shows nothing either way.")
             paragraph(
-                "If a check could not run or could not download something, check your internet "
-                    + "connection and try once more. If the receipt check says FAILED, a result "
-                    + "does not match, or the check for experts prints an error other than "
-                    + "“No such file”, do not install anything from the same source and do not "
-                    + "keep trying until it passes. Tell the project: Issues at github.com/Di-kairos/Rubis (answers "
-                    + "come when time allows).")
+                "If a check could not download something, check your internet connection and "
+                    + "try once more. Do not keep repeating a failed check until it passes. "
+                    + "What a failure means depends on the check.")
+            paragraph(
+                "If the report check says FAILED, the report's text does not match its "
+                    + "signature: do not rely on that report. If the player test prints a line "
+                    + "starting with [FAIL], the player did not pass that test on this Mac. "
+                    + "Neither of these, on its own, shows that the app was replaced.")
+            paragraph(
+                "If the check of the app's signature (for experts) prints an error other than "
+                    + "“No such file”, this copy did not pass: do not install anything from the "
+                    + "place you got it.")
+            paragraph(
+                "In each of these cases, tell the project: Issues at github.com/Di-kairos/Rubis "
+                    + "(answers come when time allows).")
             paragraph(
                 "There is no simple way yet for you to check a downloaded Rubis installer against this "
                     + "key. We plan to add one.")
