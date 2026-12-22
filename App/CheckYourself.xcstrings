@@ -1,0 +1,546 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "1 · Does the music reach your sound device unchanged" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 · Чи доходить музика до вашого пристрою без змін"
+          }
+        }
+      }
+    },
+    "2 · Where the app goes online" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 · Куди застосунок виходить в інтернет"
+          }
+        }
+      }
+    },
+    "3 · What we don't promise" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 · Чого ми не обіцяємо"
+          }
+        }
+      }
+    },
+    "4 · Who signed the app" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 · Хто підписав застосунок"
+          }
+        }
+      }
+    },
+    "A signature only shows that whoever holds the update key signed the update. If the key were stolen, a bad update signed with it would still pass Rubis's check, and unless you turn off automatic installing in Settings → General → Updates, Rubis would install it by itself. Rubis can't yet cancel a stolen key on its own, and we haven't published a procedure for that case yet." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підпис лише показує, що оновлення підписав той, у кого є ключ оновлень. Якби ключ викрали, погане оновлення, підписане ним, усе одно пройшло б перевірку Rubis, і якщо ви не вимкнули автоматичне встановлення в Settings → General → Updates, Rubis встановив би його сам. Rubis поки не вміє сам скасувати викрадений ключ, і порядку дій на такий випадок ми ще не опублікували."
+          }
+        }
+      }
+    },
+    "Access keys for album notes and your server password are kept in your Mac's protected storage (Keychain). Rubis deletes them from there when you clear the key or remove the server. It doesn't copy them to other devices or back them up." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключі доступу для нотаток і пароль сервера зберігаються в захищеному сховищі вашого Mac (Keychain). Rubis видаляє їх звідти, коли ви очищаєте ключ або прибираєте сервер. Він не копіює їх на інші пристрої і не робить резервних копій."
+          }
+        }
+      }
+    },
+    "Album notes" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нотатки про альбом"
+          }
+        }
+      }
+    },
+    "Album notes come from Wikipedia or an AI model. They can be wrong or made up." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нотатки про альбом беруться з Вікіпедії або від моделі ШІ. Вони можуть бути хибними або вигаданими."
+          }
+        }
+      }
+    },
+    "Apple knows who we are (Developer ID), and we submit our releases to Apple to be checked for known harmful software (notarization). We also sign every update and the list of updates with our own key; Rubis checks those signatures before updating." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple знає, хто ми (Developer ID), а ми подаємо наші випуски на перевірку до Apple на відомі шкідливі програми (нотаризація). Кожне оновлення і список оновлень ми також підписуємо власним ключем; Rubis перевіряє ці підписи перед оновленням."
+          }
+        }
+      }
+    },
+    "Check It Yourself" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевір сам"
+          }
+        }
+      }
+    },
+    "Click the indicator. In the line “Bit-perfect”, yes means Rubis expects the sound to arrive exactly as it is stored in the file. No means Rubis can't confirm that." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть на індикатор. У рядку «Bit-perfect» yes означає: Rubis очікує, що звук дійде точно таким, яким він записаний у файлі. No означає, що Rubis не може цього підтвердити."
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопійовано"
+          }
+        }
+      }
+    },
+    "Copy Check Command" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати команду перевірки"
+          }
+        }
+      }
+    },
+    "Copy Commands" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати команди"
+          }
+        }
+      }
+    },
+    "Copy Key" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати ключ"
+          }
+        }
+      }
+    },
+    "Copy Receipt Command" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати команду перевірки звіту"
+          }
+        }
+      }
+    },
+    "Don't take our word for it. Here is how to check what we say. Some checks need Terminal and are marked for experts." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вірте нам на слово. Ось як перевірити те, що ми кажемо. Деякі перевірки потребують Терміналу і позначені «для досвідчених»."
+          }
+        }
+      }
+    },
+    "Goes to the address you entered." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звертається за адресою, яку ви ввели."
+          }
+        }
+      }
+    },
+    "How to check the app's signature (for experts)" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як перевірити підпис застосунку (для досвідчених)"
+          }
+        }
+      }
+    },
+    "How to check the player yourself (for experts)" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як перевірити програвач самому (для досвідчених)"
+          }
+        }
+      }
+    },
+    "If Rubis can't verify the signature of the update list for 20 days after the first failure, it may offer an update for you to approve by hand. The update itself still has to pass verification: normally the key built into this copy; if that key was lost, the same team's Developer ID and a new key." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо Rubis не може перевірити підпис списку оновлень протягом 20 днів після першої помилки, він може запропонувати оновлення для ручного підтвердження. Саме оновлення все одно має пройти перевірку: зазвичай — ключем, вбудованим у цю копію; якщо цей ключ втрачено — Developer ID тієї самої команди і новим ключем."
+          }
+        }
+      }
+    },
+    "If a check could not download something, check your internet connection and try once more. Do not keep repeating a failed check until it passes. What a failure means depends on the check." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо перевірці не вдалося щось завантажити, перевірте з’єднання з інтернетом і спробуйте ще раз. Не повторюйте перевірку знову й знову в надії, що вона пройде. Що означає збій, залежить від перевірки."
+          }
+        }
+      }
+    },
+    "If the app isn't in Applications, change the path after A=. “No such file” means the app wasn't found, so nothing was checked; that is not a good result, but it doesn't mean the app is fake. Any other error means this copy did not pass." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо застосунок не в Applications, змініть шлях після A=. «No such file» означає, що застосунок не знайдено, тож нічого не перевірено; це не добрий результат, але не означає, що застосунок підроблений. Будь-яка інша помилка означає, що ця копія не пройшла перевірку."
+          }
+        }
+      }
+    },
+    "If the check of the app's signature (for experts) prints an error other than “No such file”, this copy did not pass: do not install anything from the place you got it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо перевірка підпису застосунку (для досвідчених) показує будь-яку помилку, крім «No such file», ця копія перевірку не пройшла: нічого не встановлюйте з того місця, де ви її взяли."
+          }
+        }
+      }
+    },
+    "If the report check says FAILED, the report's text does not match its signature: do not rely on that report. If the player test prints a line starting with [FAIL], the player did not pass that test on this Mac. Neither of these, on its own, shows that the app was replaced." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо перевірка звіту показує FAILED, текст звіту не відповідає його підпису: не покладайтеся на цей звіт. Якщо тест програвача друкує рядок, що починається з [FAIL], програвач не пройшов цей тест на цьому Mac. Жодне з цього саме по собі не показує, що застосунок підмінили."
+          }
+        }
+      }
+    },
+    "If your device can't play a track at its own sample rate (how many times per second the sound is measured), Rubis either converts the sound to a rate the device can play or refuses to play the track, as you chose in Settings → Audio. If it refuses, the reason shows under the track's title." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо пристрій не може відтворити трек із його власною частотою (скільки разів на секунду вимірюють звук), Rubis або перетворює звук на частоту, яку пристрій підтримує, або відмовляється відтворювати трек — як ви обрали в Settings → Audio. Якщо він відмовляється, причину показано під назвою треку."
+          }
+        }
+      }
+    },
+    "In the window that opens, choose Copy receipt to keep a report of that route, or Save… to save it as a file." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вікні, що відкриється, натисніть Copy receipt, щоб скопіювати звіт про цей шлях, або Save…, щоб зберегти його у файл."
+          }
+        }
+      }
+    },
+    "Nothing on this screen can show whether your copy is the newest release. That alone is not a sign of trouble. To see whether a newer version exists, use Check now in Settings → General → Updates. A check that says it could not run, or “No signature”, is not a good result: it shows nothing either way." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ніщо на цьому екрані не може показати, чи ваша копія є найновішим випуском. Саме по собі це не ознака проблеми. Щоб дізнатися, чи є новіша версія, натисніть Check now у Settings → General → Updates. Якщо перевірка повідомляє, що не змогла виконатися, або показує «No signature», це не добрий результат: він нічого не підтверджує і нічого не спростовує."
+          }
+        }
+      }
+    },
+    "Off until you switch it on. Then Rubis looks up the album's title and artist on Wikipedia and keeps what it finds on this Mac. If nothing is found, it may ask again later. If you added your own access key (a code an AI service gives you), that service gets the title, artist and year." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнено, доки ви не ввімкнете. Тоді Rubis шукає у Вікіпедії назву альбому й виконавця і зберігає знайдене на цьому Mac. Якщо нічого не знайдено, може запитати ще раз пізніше. Якщо ви додали власний ключ доступу (код, який видає сервіс ШІ), назву, виконавця й рік отримує цей сервіс."
+          }
+        }
+      }
+    },
+    "On its own, Rubis only checks for updates and, unless you turn that off, downloads and installs them. Everything else stays off until you switch it on. Like any website, each server sees your internet address (IP address). The Terminal commands shown for experts in section 1 (brew install, git clone) download software from Homebrew and GitHub and install an audio driver; they may ask for your Mac password. Rubis does not run them; skip them unless you know Terminal." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самостійно Rubis лише перевіряє оновлення і, якщо ви цього не вимкнули, завантажує та встановлює їх. Усе інше вимкнено, доки ви його не ввімкнете. Як і будь-який сайт, кожен сервер бачить вашу інтернет-адресу (IP-адресу). Команди для Терміналу, показані для досвідчених у розділі 1 (brew install, git clone), завантажують програми з Homebrew і GitHub та встановлюють звуковий драйвер; вони можуть попросити пароль вашого Mac. Rubis їх сам не запускає; якщо ви не працюєте з Терміналом, пропустіть їх."
+          }
+        }
+      }
+    },
+    "On its own: at launch and about once an hour. Sends the app's name and version. Unless you turn it off, Rubis also downloads and installs the update. Change this in Settings → General → Updates." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самостійно: під час запуску і приблизно раз на годину. Надсилає назву й версію застосунку. Якщо ви цього не вимкнули, Rubis також завантажує та встановлює оновлення. Змінити це можна в Settings → General → Updates."
+          }
+        }
+      }
+    },
+    "Only if you added one in Settings → Server, or press Test connection there. Rubis signs in with your username and asks the server for the list of music, cover art and the tracks you play; the next track may be fetched in advance. Your password is never sent as you typed it; Rubis sends a scrambled code made from it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише якщо ви додали його в Settings → Server або натиснули там Test connection. Rubis входить з вашим іменем користувача і запитує в сервера список музики, обкладинки й треки, які ви слухаєте; наступний трек може завантажитися заздалегідь. Пароль ніколи не надсилається таким, яким ви його ввели: Rubis надсилає код, створений із пароля, а не сам пароль."
+          }
+        }
+      }
+    },
+    "Open Network Log" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити журнал мережі"
+          }
+        }
+      }
+    },
+    "Public key for checking updates (for experts). It is read from the app that is running now, and a fake app could show a different key, so it can't prove the app is genuine:" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкритий ключ для перевірки оновлень (для досвідчених). Його прочитано із застосунку, який зараз працює, а підроблений застосунок міг би показати інший ключ, тож він не доводить, що застосунок справжній:"
+          }
+        }
+      }
+    },
+    "Rubis doesn't back up your music or its library. If a file disappears, its line in the library is dimmed; Rubis can't bring the file back." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rubis не робить резервних копій вашої музики й фонотеки. Якщо файл зникне, його рядок у фонотеці потьмяніє; повернути файл Rubis не може."
+          }
+        }
+      }
+    },
+    "Rubis doesn't edit track information (tags), copy CDs to your Mac or convert files." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rubis не редагує відомості про треки (теги), не копіює компакт-диски на ваш Mac і не перетворює файли."
+          }
+        }
+      }
+    },
+    "Settings → Network lists up to 1,000 of the latest times Rubis went online. One line may stand for several requests. The log stays on this Mac; Clear log empties it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Settings → Network є список до 1000 останніх звернень Rubis до інтернету. Один рядок може означати кілька запитів. Журнал зберігається на цьому Mac; Clear log його очищає."
+          }
+        }
+      }
+    },
+    "The check for experts below examines the copy of Rubis Music installed on this Mac. It shows who signed that copy and whether Apple accepts it. It prints the version number but compares it with nothing, so it does not show that this is the newest version." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірка для досвідчених нижче стосується копії Rubis Music, встановленої на цьому Mac. Вона показує, хто підписав цю копію і чи приймає її Apple. Вона показує номер версії, але ні з чим його не порівнює, тож не показує, що це найновіша версія."
+          }
+        }
+      }
+    },
+    "The code is open (MIT): github.com/Di-kairos/Rubis" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код відкритий (MIT): github.com/Di-kairos/Rubis"
+          }
+        }
+      }
+    },
+    "The network log shows only what Rubis itself recorded. It doesn't block connections." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Журнал мережі показує лише те, що записав сам Rubis. Він не блокує з'єднань."
+          }
+        }
+      }
+    },
+    "The tool we test the player with is inside the app. It plays test files into a virtual cable (BlackHole) and compares what comes out with the original, bit for bit. In Terminal, run" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інструмент, яким ми перевіряємо програвач, вбудований у застосунок. Він відтворює тестові файли у віртуальний кабель (BlackHole) і порівнює результат з оригіналом, біт у біт. У Терміналі виконайте:"
+          }
+        }
+      }
+    },
+    "The update key is kept on one of our Macs. If we lose it, automatic updates may pause; the expert section below says what then." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ оновлень зберігається на одному з наших Mac. Якщо ми його втратимо, автоматичні оновлення можуть зупинитися; що буде тоді, сказано в розділі для досвідчених нижче."
+          }
+        }
+      }
+    },
+    "The update list comes from the first address; the update itself starts at github.com, where the project's releases are (GitHub may pass the download on to another of its servers)." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список оновлень приходить з першої адреси; саме оновлення починає завантажуватися з github.com, де лежать випуски проєкту (GitHub може передати завантаження на інший свій сервер)."
+          }
+        }
+      }
+    },
+    "There is no simple way yet for you to check a downloaded Rubis installer against this key. We plan to add one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Простого способу самостійно звірити завантажений інсталятор Rubis із цим ключем поки немає. Плануємо додати."
+          }
+        }
+      }
+    },
+    "To check a saved report, run" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб перевірити збережений звіт, виконайте:"
+          }
+        }
+      }
+    },
+    "To report it, open github.com/Di-kairos/Rubis, choose Issues, and describe what happened. It may take us a while to reply." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб повідомити про це, відкрийте github.com/Di-kairos/Rubis, виберіть вкладку Issues й опишіть, що сталося. Відповідь може надійти не одразу."
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновлення"
+          }
+        }
+      }
+    },
+    "We answer for the sound only up to your sound device (DAC). Rubis can't check what the device or the amplifier does with it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ми відповідаємо за звук лише до вашого звукового пристрою (ЦАП). Rubis не може перевірити, що з ним роблять пристрій і підсилювач."
+          }
+        }
+      }
+    },
+    "What this doesn't prove: when it can, Rubis signs the report with a key created on this Mac. The signature lets you check that the text wasn't changed afterwards. It doesn't show that the app is the genuine Rubis (see section 4), and Rubis can't see what your device does inside." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чого це не доводить: коли це можливо, Rubis підписує звіт ключем, створеним на цьому Mac. Підпис дає змогу перевірити, що текст не змінювали після підписання. Він не доводить, що сам застосунок справжній (див. розділ 4), і Rubis не бачить, що ваш пристрій робить усередині."
+          }
+        }
+      }
+    },
+    "Where each claim lives in the code (for experts)" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Де в коді перевірити кожне твердження (для досвідчених)"
+          }
+        }
+      }
+    },
+    "While music plays, an indicator in the playback bar shows the route the sound takes: the track's bit depth and sample rate (how many times per second the sound is measured; for example 24/96), whether Rubis is the only app using your sound device (DAC) (Exclusive) or shares it with other apps (Shared), and the device's name. If the device runs at a different sample rate than the track, both are shown." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки грає музика, індикатор на панелі відтворення показує шлях звуку: розрядність і частоту треку (скільки разів на секунду вимірюють звук; наприклад, 24/96), чи Rubis користується вашим звуковим пристроєм (ЦАП) сам (Exclusive), чи ділить його з іншими програмами (Shared), і назву пристрою. Якщо пристрій працює на іншій частоті, ніж трек, показано обидві."
+          }
+        }
+      }
+    },
+    "Your music server" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш музичний сервер"
+          }
+        }
+      }
+    },
+    "“24/24 bit-perfect” means all 24 test files came back unchanged. A line starting with [FAIL] names the file and the reason. This test doesn't check your own DAC. macOS may ask for microphone access: the tool listens to the virtual cable, not to a microphone." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«24/24 bit-perfect» означає, що всі 24 тестові файли повернулися без змін. Рядок, що починається з [FAIL], називає файл і причину. Цей тест не перевіряє ваш власний ЦАП. macOS може попросити доступ до мікрофона: інструмент слухає віртуальний кабель, а не мікрофон."
+          }
+        }
+      }
+    },
+    "“OK” means the text matches the signature and the key printed in the report. “FAILED” means it doesn't match. “No signature” means the report has nothing to check, so nothing was verified; that is not a good result." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«OK» означає, що текст відповідає підпису й ключу, надрукованому у звіті. «FAILED» — що не збігається. «No signature» — що у звіті немає чого перевіряти, тож нічого не підтверджено; це не добрий результат."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

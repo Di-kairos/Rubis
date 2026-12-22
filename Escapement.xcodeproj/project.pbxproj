@@ -51,6 +51,7 @@
 		B44360EBA401784613BB8726 /* MediaIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4654C15A6867CBA18211295 /* MediaIntegration.swift */; };
 		B96D71BCB63EA866765FEB13 /* MusicLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 5A976ACA2ECE41D9E5873BD6 /* MusicLibrary */; };
 		C82205F0B2961C031AB31257 /* TextFieldKeyGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC51BD6E4268712D87AB4C5 /* TextFieldKeyGuard.swift */; };
+		C875A105711A2B6CAC5129A6 /* CheckYourself.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F69A87483075D25E15AE940E /* CheckYourself.xcstrings */; };
 		CE1519917DC17DC9A283A20F /* EditingTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB21EA71CFD99F92A52F4C28 /* EditingTextTests.swift */; };
 		D06458A2DFC3495C3B2BC16A /* AlbumInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45ACBD7C97E46069FD8C761A /* AlbumInfo.swift */; };
 		D55B00A2C0F7F57F5DBA8FC4 /* DeviceDossierCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F7194BC341531BF25D9B94 /* DeviceDossierCard.swift */; };
@@ -125,6 +126,7 @@
 		E4654C15A6867CBA18211295 /* MediaIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaIntegration.swift; sourceTree = "<group>"; };
 		E8E957F0EE2C02A343E538E4 /* SubsonicAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubsonicAccount.swift; sourceTree = "<group>"; };
 		EE704F41BCB30B348F86BE9A /* TrackRowSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackRowSupport.swift; sourceTree = "<group>"; };
+		F69A87483075D25E15AE940E /* CheckYourself.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = CheckYourself.xcstrings; sourceTree = "<group>"; };
 		FB21EA71CFD99F92A52F4C28 /* EditingTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditingTextTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -151,6 +153,7 @@
 				45ACBD7C97E46069FD8C761A /* AlbumInfo.swift */,
 				90EA26BB8201227BDEB25BF5 /* AppEnvironment.swift */,
 				97803909712EFB1B1D0CD030 /* ArkExport.swift */,
+				F69A87483075D25E15AE940E /* CheckYourself.xcstrings */,
 				A0F4C769CDF187F104033B37 /* DebugHarness.swift */,
 				DE71AC18E03B0F7794196742 /* EscapementApp.swift */,
 				5283E97A9EF9A36A72C9C1BD /* GlobalMediaKeys.swift */,
@@ -333,6 +336,7 @@
 			knownRegions = (
 				Base,
 				en,
+				uk,
 			);
 			mainGroup = 5A5AAAA18D323AD33EDA83D9;
 			minimizedProjectReferenceProxies = 1;
@@ -361,6 +365,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				454A8E62E03EE3B915025D96 /* Assets.xcassets in Resources */,
+				C875A105711A2B6CAC5129A6 /* CheckYourself.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

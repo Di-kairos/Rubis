@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Rubis_Music
@@ -22,5 +23,28 @@ struct CheckYourselfTests {
 
     @Test func updateFeedHostComesFromTheBundleOrFallback() {
         #expect(!NetworkHosts.updateFeed.isEmpty)
+    }
+}
+
+/// Украинская локализация экрана: каталог App/CheckYourself.xcstrings попал в сборку
+/// и заголовки переведены (а не остались ключами).
+struct CheckYourselfLocalizationTests {
+    @Test func ukrainianTitlesAreTranslated() throws {
+        let path = try #require(Bundle.main.path(forResource: "uk", ofType: "lproj"))
+        let uk = try #require(Bundle(path: path))
+        let expected = [
+            "Check It Yourself": "Перевір сам",
+            "1 · Does the music reach your sound device unchanged":
+                "1 · Чи доходить музика до вашого пристрою без змін",
+            "2 · Where the app goes online": "2 · Куди застосунок виходить в інтернет",
+            "3 · What we don't promise": "3 · Чого ми не обіцяємо",
+            "4 · Who signed the app": "4 · Хто підписав застосунок",
+        ]
+        // Отдельная таблица, а не Localizable: иначе SwiftUI перевёл бы те же слова на
+        // других экранах (пункт меню, заголовки в Settings), которые остаются английскими.
+        #expect(uk.path(forResource: "Localizable", ofType: "strings") == nil)
+        for (key, value) in expected {
+            #expect(uk.localizedString(forKey: key, value: nil, table: "CheckYourself") == value, "\(key)")
+        }
     }
 }

@@ -24,31 +24,39 @@ enum CheckYourselfContent {
     /// новый хост без строки — дефект.
     static let connections: [AppConnection] = [
         AppConnection(
-            title: "Updates",
-            when: "On its own: at launch and about once an hour. Sends the app's name and "
-                + "version. Unless you turn it off, Rubis also downloads and installs the "
-                + "update. Change this in Settings → General → Updates.",
+            title: String(localized: "Updates", table: "CheckYourself"),
+            when: String(localized: """
+                On its own: at launch and about once an hour. Sends the app's name and \
+                version. Unless you turn it off, Rubis also downloads and installs the \
+                update. Change this in Settings → General → Updates.
+                """, table: "CheckYourself"),
             hosts: [NetworkHosts.updateFeed, NetworkHosts.updateDownload],
-            hostsNote: "The update list comes from the first address; the update itself "
-                + "starts at github.com, where the project's releases are (GitHub may pass "
-                + "the download on to another of its servers)."),
+            hostsNote: String(localized: """
+                The update list comes from the first address; the update itself \
+                starts at github.com, where the project's releases are (GitHub may pass \
+                the download on to another of its servers).
+                """, table: "CheckYourself")),
         AppConnection(
-            title: "Album notes",
-            when: "Off until you switch it on. Then Rubis looks up the album's title and artist "
-                + "on Wikipedia and keeps what it finds on this Mac. If nothing is found, it "
-                + "may ask again later. If you added your own access key (a code an AI service gives you), "
-                + "that service gets the title, artist and year.",
+            title: String(localized: "Album notes", table: "CheckYourself"),
+            when: String(localized: """
+                Off until you switch it on. Then Rubis looks up the album's title and artist \
+                on Wikipedia and keeps what it finds on this Mac. If nothing is found, it \
+                may ask again later. If you added your own access key (a code an AI service gives you), \
+                that service gets the title, artist and year.
+                """, table: "CheckYourself"),
             hosts: [NetworkHosts.wikipedia, NetworkHosts.anthropic, NetworkHosts.deepseek],
             hostsNote: nil),
         AppConnection(
-            title: "Your music server",
-            when: "Only if you added one in Settings → Server, or press Test connection there. "
-                + "Rubis signs in with your username and asks the server for the list of "
-                + "music, cover art and the tracks you play; the next track may be fetched in "
-                + "advance. Your password is never sent as you typed it; Rubis sends a scrambled "
-                + "code made from it.",
+            title: String(localized: "Your music server", table: "CheckYourself"),
+            when: String(localized: """
+                Only if you added one in Settings → Server, or press Test connection there. \
+                Rubis signs in with your username and asks the server for the list of \
+                music, cover art and the tracks you play; the next track may be fetched in \
+                advance. Your password is never sent as you typed it; Rubis sends a scrambled \
+                code made from it.
+                """, table: "CheckYourself"),
             hosts: [],
-            hostsNote: "Goes to the address you entered."),
+            hostsNote: String(localized: "Goes to the address you entered.", table: "CheckYourself")),
     ]
 
     static let bundleID = "com.dikairos.escapement"
@@ -139,13 +147,13 @@ struct CopyButton: View {
             NSPasteboard.general.setString(value, forType: .string)
             copied = true
             // Смена подписи на кнопке в фокусе VoiceOver не озвучивает — говорим сами.
-            AccessibilityNotification.Announcement("Copied").post()
+            AccessibilityNotification.Announcement(String(localized: "Copied", table: "CheckYourself")).post()
             Task {
                 try? await Task.sleep(for: .seconds(2))
                 copied = false
             }
         } label: {
-            Text(copied ? "Copied" : title)
+            Text(copied ? String(localized: "Copied", table: "CheckYourself") : title)
         }
         .accessibilityLabel(title)
     }
