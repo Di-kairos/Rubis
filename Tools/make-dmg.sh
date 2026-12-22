@@ -172,8 +172,11 @@ fi
 # файлы репозитория для этого не нужны (клон с GitHub выпускает релиз сам).
 echo "==> Appcast enclosure"
 sign_update="$derived/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
+# Аккаунт ключа — явно: после смены ключа (D-035) умолчание подписало бы старым.
+sparkle_account="${RUBIS_SPARKLE_ACCOUNT:-ed25519}"
 if [[ -x "$sign_update" ]]; then
-    "$sign_update" "$dmg" || fail_release "sign_update failed — appcast signature missing"
+    echo "Sparkle key account: $sparkle_account"
+    "$sign_update" --account "$sparkle_account" "$dmg" || fail_release "sign_update failed — appcast signature missing"
     echo "sha256: $(shasum -a 256 "$dmg" | cut -d' ' -f1)"
 elif [[ -n "$release" ]]; then
     fail_release "sign_update not found in SPM artifacts — appcast cannot be signed"
