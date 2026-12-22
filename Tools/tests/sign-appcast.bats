@@ -22,7 +22,8 @@ ITEM41_SIG="/6UnTNrPHnh+ERlGd0f7KO+YyvC40sNY6vUq5KmdokL1rjlwnB3jvfdlm5Jd506CERzI
 setup_file() {
     local c
     for c in "$HOME"/Library/Developer/Xcode/DerivedData/Escapement-*/SourcePackages/artifacts/sparkle/Sparkle/bin; do
-        [[ "$(shasum -a 256 "$c/sign_update" | cut -d' ' -f1)" == bfb52400c3da18bb4c251ac4818c2c2e1e31c2e649a45b31c11109b6e57b34ad ]] && BIN="$c"
+        [[ "$(shasum -a 256 "$c/sign_update" | cut -d' ' -f1)" == bfb52400c3da18bb4c251ac4818c2c2e1e31c2e649a45b31c11109b6e57b34ad
+            && "$(shasum -a 256 "$c/generate_keys" | cut -d' ' -f1)" == 2d18ed3a9c744e58150513d9b2e3c2eb76fd0b9621e3e4678d46dd972547e8fe ]] && BIN="$c"
     done
     [[ -n "${BIN:-}" ]]
     local id="rubis-test-$(date +%s)-$RANDOM"
@@ -46,7 +47,8 @@ setup_file() {
 teardown_file() {
     local a
     while read -r a; do
-        lim 20 security delete-generic-password -a "$a" -s https://sparkle-project.org >/dev/null 2>&1 || true
+        lim 20 security delete-generic-password -a "$a" -s https://sparkle-project.org >/dev/null 2>&1 \
+            || echo "# TEST KEY LEFT IN THE KEYCHAIN: account $a — delete it by hand" >&3
     done < "$BATS_FILE_TMPDIR/accounts"
 }
 
@@ -144,9 +146,12 @@ refused() {
     no_leftovers
 }
 no_leftovers() {
-    ! compgen -G "$L/.sign-appcast.*" >/dev/null
-    [ -z "$(ls -A "$T/tmp")" ]
-    ! hdiutil info | grep -qF "$T/"
+    local left mounts
+    if compgen -G "$L/.sign-appcast.*" >/dev/null; then echo "work directory left"; return 1; fi
+    left=$(ls -A "$T/tmp") || return 1
+    [ -z "$left" ] || { echo "left in tmp: $left"; return 1; }
+    mounts=$(hdiutil info) || return 1
+    if grep -qF "$T/" <<< "$mounts"; then echo "image left mounted"; return 1; fi
 }
 
 # Стандартные сцены смены: ключ в репозитории — новый, прошлая лента подписана старым.
@@ -161,7 +166,7 @@ t2_scene() { scene "$NEW_PUB" "$OLD"; record cutover "$OLD_PUB" "$NEW_PUB" - "$N
     [ "$status" -eq 0 ] || { echo "$output"; false; }
     [[ "$output" == *"appcast signed and verified with the app's key"* ]]
     lim 20 "$BIN/sign_update" --account "$OLD" --verify "$L/appcast.xml"
-    ! lim 20 "$BIN/sign_update" --account "$OTHER" --verify "$L/appcast.xml" 2>/dev/null
+    if lim 20 "$BIN/sign_update" --account "$OTHER" --verify "$L/appcast.xml" 2>/dev/null; then return 1; fi
     no_leftovers
 }
 
@@ -324,13 +329,13 @@ t2_scene() { scene "$NEW_PUB" "$OLD"; record cutover "$OLD_PUB" "$NEW_PUB" - "$N
 @test "T1: refuses an app that carries the old key" {
     scene "$NEW_PUB" "$OLD"; record transition "$OLD_PUB" "$NEW_PUB" "$OLD" "$NEW" 42 "$DIGEST"; commit_record; new_release old "$OLD"
     run_sign --rotate-transition "$L/appcast.xml" "$DMG"
-    refused "does not carry newPublicKey of the rotation record"
+    refused "the app inside RubisMusic-0.11.11.dmg does not carry newPublicKey of the rotation record"
 }
 
 @test "T1: refuses a wrong bundle id" {
     scene "$NEW_PUB" "$OLD"; record transition "$OLD_PUB" "$NEW_PUB" "$OLD" "$NEW" 42 "$DIGEST"; commit_record; new_release wrongid "$OLD"
     run_sign --rotate-transition "$L/appcast.xml" "$DMG"
-    refused "is com.example.other, not com.dikairos.escapement"
+    refused "the app inside RubisMusic-0.11.11.dmg is com.example.other, not com.dikairos.escapement"
 }
 
 # ---------------------------------------------------------------- T2
@@ -417,11 +422,11 @@ t2_scene() { scene "$NEW_PUB" "$OLD"; record cutover "$OLD_PUB" "$NEW_PUB" - "$N
 @test "T2: refuses an app that carries the old key" {
     scene "$NEW_PUB" "$OLD"; record cutover "$OLD_PUB" "$NEW_PUB" - "$NEW" 42 "$DIGEST"; commit_record; new_release old "$NEW"
     run_sign --rotate-cutover "$L/appcast.xml" "$DMG"
-    refused "does not carry newPublicKey of the rotation record"
+    refused "the app inside RubisMusic-0.11.11.dmg does not carry newPublicKey of the rotation record"
 }
 
 @test "T2: refuses a wrong bundle id" {
     scene "$NEW_PUB" "$OLD"; record cutover "$OLD_PUB" "$NEW_PUB" - "$NEW" 42 "$DIGEST"; commit_record; new_release wrongid "$NEW"
     run_sign --rotate-cutover "$L/appcast.xml" "$DMG"
-    refused "is com.example.other, not com.dikairos.escapement"
+    refused "the app inside RubisMusic-0.11.11.dmg is com.example.other, not com.dikairos.escapement"
 }

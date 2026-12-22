@@ -26,6 +26,14 @@
 set -euo pipefail
 
 fail() { echo "APPCAST NOT SIGNED: $1" >&2; exit 1; }
+# mismatch <account> <file> [signature]: 0 — подпись этим ключом НЕ проходит.
+# sign_update отвечает одним кодом и на несовпадение, и на сбой связки, поэтому
+# несовпадением считается только его собственное сообщение; остальное — отказ.
+mismatch() {
+    local out
+    out=$("$bin/sign_update" --account "$1" --verify "${@:2}" 2>&1) && return 1
+    [[ "$out" == *"failed to pass signing verification"* ]] || fail "cannot check a signature with account $1: ${out##*$'\n'}"
+}
 
 account_ok() { [[ "$1" =~ '^[A-Za-z0-9._-]+$' ]]; }
 account="" account_set="" mode="" positional=()
@@ -157,9 +165,8 @@ if [[ "$mode" == transition ]]; then
     proof_signature=$("$bin/sign_update" --account "$new_account" -p "$proof") || fail "cannot sign with account $new_account"
     "$bin/sign_update" --account "$new_account" --verify "$proof" "$proof_signature" >/dev/null 2>&1 \
         || fail "account $new_account does not verify its own signature: the new private key is not held"
-    if "$bin/sign_update" --account "$old_account" --verify "$proof" "$proof_signature" >/dev/null 2>&1; then
-        fail "a signature of account $new_account also verifies with account $old_account"
-    fi
+    mismatch "$old_account" "$proof" "$proof_signature" \
+        || fail "a signature of account $new_account also verifies with account $old_account"
     echo "==> Account $new_account holds the new private key: a one-off file signed and verified"
 fi
 
@@ -180,9 +187,8 @@ elif [[ "$mode" == cutover ]]; then
     # Старым ключом здесь не проверить — прошлая лента принимается по отпечатку из записи.
     grep -q '<!-- sparkle-signatures:' "$previous" || fail "the committed appcast is unsigned: a cutover continues a feed signed with the old key"
     [[ "$(sha "$previous")" == "$record_digest" ]] || fail "the committed appcast is not the feed of the rotation record (previousFeedSHA256)"
-    if "$bin/sign_update" --account "$new_account" --verify "$previous" >/dev/null 2>&1; then
-        fail "the committed appcast already verifies with account $new_account: nothing to rotate, use the normal mode with --account $new_account"
-    fi
+    mismatch "$new_account" "$previous" \
+        || fail "the committed appcast already verifies with account $new_account: nothing to rotate, use the normal mode with --account $new_account"
 elif grep -q '<!-- sparkle-signatures:' "$previous"; then
     "$bin/sign_update" --account "$account" --verify "$previous" >/dev/null \
         || fail "the committed appcast does not pass its own signature — the releases repo was changed by someone else"
@@ -327,11 +333,12 @@ case "$mode" in
     transition)
         echo "==> appcast signed and verified with the OLD key (account $old_account); the app in the image carries the new key: $appcast"
         echo "    commit and push exactly this file; any later edit needs this script again"
-        echo "    next: delete Tools/key-rotation.plist, or change it to the cutover record, and commit that" ;;
+        echo "    next: the normal mode cannot continue this feed. Change Tools/key-rotation.plist to the cutover record"
+        echo "    (phase, the next build, SHA-256 of exactly this signed file), commit it, and release with --rotate-cutover" ;;
     cutover)
         echo "==> appcast signed and verified with the NEW key (account $new_account): $appcast"
         echo "    commit and push exactly this file; any later edit needs this script again"
-        echo "    next: delete Tools/key-rotation.plist and commit that; from now on run with --account $new_account and RUBIS_SPARKLE_ACCOUNT=$new_account Tools/make-dmg.sh" ;;
+        echo "    next: delete Tools/key-rotation.plist and commit that; from now on run with --account $new_account and RUBIS_RELEASE=1 RUBIS_SPARKLE_ACCOUNT=$new_account Tools/make-dmg.sh" ;;
     *)
         echo "==> appcast signed and verified with the app's key: $appcast"
         echo "    commit and push exactly this file; any later edit needs this script again" ;;
