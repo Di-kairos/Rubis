@@ -26,7 +26,7 @@ struct CheckYourselfTests {
     }
 }
 
-/// Украинская локализация экрана: каталог App/CheckYourself.xcstrings попал в сборку
+/// Украинская и русская локализации экрана: каталог App/CheckYourself.xcstrings попал в сборку
 /// и заголовки переведены (а не остались ключами).
 struct CheckYourselfLocalizationTests {
     @Test func ukrainianTitlesAreTranslated() throws {
@@ -45,6 +45,23 @@ struct CheckYourselfLocalizationTests {
         #expect(uk.path(forResource: "Localizable", ofType: "strings") == nil)
         for (key, value) in expected {
             #expect(uk.localizedString(forKey: key, value: nil, table: "CheckYourself") == value, "\(key)")
+        }
+    }
+
+    @Test func russianTitlesAreTranslated() throws {
+        let path = try #require(Bundle.main.path(forResource: "ru", ofType: "lproj"))
+        let ru = try #require(Bundle(path: path))
+        let expected = [
+            "Check It Yourself": "Проверь сам",
+            "1 · Does the music reach your sound device unchanged":
+                "1 · Доходит ли музыка до вашего звукового устройства без изменений",
+            "2 · Where the app goes online": "2 · Куда приложение выходит в интернет",
+            "3 · What we don't promise": "3 · Чего мы не обещаем",
+            "4 · Who signed the app": "4 · Кто подписал приложение",
+        ]
+        #expect(ru.path(forResource: "Localizable", ofType: "strings") == nil)
+        for (key, value) in expected {
+            #expect(ru.localizedString(forKey: key, value: nil, table: "CheckYourself") == value, "\(key)")
         }
     }
 }

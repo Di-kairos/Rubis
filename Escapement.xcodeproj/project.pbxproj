@@ -336,6 +336,7 @@
 			knownRegions = (
 				Base,
 				en,
+				ru,
 				uk,
 			);
 			mainGroup = 5A5AAAA18D323AD33EDA83D9;
