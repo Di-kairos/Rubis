@@ -151,7 +151,11 @@ struct EscapementApp: App {
                     Toggle(
                         "as \(mode.title)",
                         isOn: Binding(
-                            get: { albumsView == mode }, set: { _ in albumsView = mode })
+                            get: { albumsView == mode },
+                            set: { _ in
+                                albumsView = mode
+                                env.showAlbumsTrigger += 1
+                            })
                     )
                     .keyboardShortcut(mode.shortcut, modifiers: [.command])
                 }

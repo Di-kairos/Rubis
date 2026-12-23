@@ -168,6 +168,9 @@ final class AppEnvironment {
 
     /// Инкремент по ⌘L — MainWindow открывает альбом играющего трека.
     var revealCurrentTrigger = 0
+    /// Bumped by View > as Showcase / Grid / List: the menu command always
+    /// leads to Albums, even when the chosen view is already the stored one.
+    var showAlbumsTrigger = 0
 
     /// Глобальные медиа-клавиши. Объект инертен: монитор ставится только
     /// когда функцию включили в настройках.
