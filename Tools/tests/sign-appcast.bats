@@ -1,9 +1,14 @@
 #!/usr/bin/env bats
 # Tools/sign-appcast.sh: обычный режим с --account и режимы смены ключа (D-035).
-# Настоящие закреплённые утилиты Sparkle и одноразовые ключи в связке входа
-# (аккаунты rubis-test-*, создаются здесь и удаляются в teardown_file).
-# Ключи создаются только generate_keys --account: такие записи утилиты Sparkle
-# читают без окна связки. Подставных утилит и режима «тест» в скрипте нет.
+# Настоящие закреплённые утилиты Sparkle и три ПОСТОЯННЫХ тестовых ключа в связке
+# входа: rubis-test-old, rubis-test-new, rubis-test-other. Ключи создаёт только
+# generate_keys --account, один раз, и тесты их не удаляют.
+# Запись, созданную generate_keys, sign_update читает через окно связки. Поэтому
+# на первом прогоне на машине владелец три раза вводит пароль связки и выбирает
+# «Разрешать всегда»; дальше прогоны идут без окон, пока утилита sign_update та же
+# (её хеш закреплён ниже). Убрать ключи: security delete-generic-password
+# -a rubis-test-old -s https://sparkle-project.org (и так же -new, -other).
+# Подставных утилит и режима «тест» в скрипте нет.
 #
 # Проверки Apple (Developer ID, нотаризация, билет) на этом Mac не пройти —
 # образы фикстур не подписаны. Полностью верные T1 и T2 обязаны остановиться
@@ -27,12 +32,16 @@ setup_file() {
             && "$(shasum -a 256 "$c/generate_keys" | cut -d' ' -f1)" == 2d18ed3a9c744e58150513d9b2e3c2eb76fd0b9621e3e4678d46dd972547e8fe ]] && { BIN="$c"; break; }
     done
     [[ -n "$BIN" ]]
-    local id="rubis-test-$(date +%s)-$RANDOM"
-    export BIN OLD="$id-old" NEW="$id-new" OTHER="$id-other"
+    export BIN OLD=rubis-test-old NEW=rubis-test-new OTHER=rubis-test-other
     export FIX="$BATS_FILE_TMPDIR/fixtures"
     mkdir -p "$FIX"
-    printf '%s\n' "$OLD" "$NEW" "$OTHER" > "$BATS_FILE_TMPDIR/accounts"
+    # Существующий ключ generate_keys не пересоздаёт, а только показывает.
     for c in "$OLD" "$NEW" "$OTHER"; do lim 20 "$BIN/generate_keys" --account "$c" >/dev/null; done
+    # Первое чтение ключа утилитой sign_update: окно связки возможно только здесь,
+    # поэтому ждём долго. После «Разрешать всегда» строка проходит мгновенно.
+    echo "# keychain: if a window asks for the password, choose Always Allow (test keys rubis-test-*)" >&3
+    echo warm > "$BATS_FILE_TMPDIR/warm"
+    for c in "$OLD" "$NEW" "$OTHER"; do lim 600 "$BIN/sign_update" --account "$c" -p "$BATS_FILE_TMPDIR/warm" >/dev/null; done
     export OLD_PUB NEW_PUB OTHER_PUB
     OLD_PUB=$(lim 20 "$BIN/generate_keys" --account "$OLD" -p)
     NEW_PUB=$(lim 20 "$BIN/generate_keys" --account "$NEW" -p)
@@ -43,14 +52,6 @@ setup_file() {
     mkdmg old "$OLD_PUB" com.dikairos.escapement
     mkdmg new "$NEW_PUB" com.dikairos.escapement
     mkdmg wrongid "$NEW_PUB" com.example.other
-}
-
-teardown_file() {
-    local a
-    while read -r a; do
-        lim 20 security delete-generic-password -a "$a" -s https://sparkle-project.org >/dev/null 2>&1 \
-            || echo "# TEST KEY LEFT IN THE KEYCHAIN: account $a — delete it by hand" >&3
-    done < "$BATS_FILE_TMPDIR/accounts"
 }
 
 mkdmg() { # <name> <SUPublicEDKey> <CFBundleIdentifier>
