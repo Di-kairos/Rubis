@@ -18,7 +18,9 @@ public struct AlbumListRow: Identifiable, Equatable, Sendable {
     static func formatLabel(codec: String, sampleRate: Int) -> String {
         let dsd64 = 2_822_400
         if ["dsf", "dff"].contains(codec.lowercased()), sampleRate % dsd64 == 0 {
-            return "DSD\(64 * sampleRate / dsd64)"
+            // Divide first: a rate from a server can be any integer, and
+            // multiplying first would trap on overflow.
+            return "DSD\(64 * (sampleRate / dsd64))"
         }
         return "\(codec.uppercased()) · \(String(format: "%g", Double(sampleRate) / 1000))"
     }
