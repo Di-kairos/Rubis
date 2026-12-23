@@ -6,7 +6,7 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.11 (42)"
-head: "92e9ad1"
+head: "57c9fa8"
 tests: "MusicLibrary 127/127 и EscapementTests 36/36 (прогон 2026-12-23); DesignSystem, Core, Playback, Subsonic в сессии 30 не запускались; app Debug without warnings (Xcode 27)"
 last_session: 29
 last_reviewed: 2026-10-05
@@ -77,7 +77,9 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`92e9ad1`](https://github.com/Di-kairos/Rubis/commit/92e9ad1) —
+Текущий HEAD: [`57c9fa8`](https://github.com/Di-kairos/Rubis/commit/57c9fa8) —
+`fix(albums): View shortcuts open Albums even when the view is unchanged` (2026-12-23; сборка Debug прошла, EscapementTests 36/36 до удаления лишней строки; не в релизе).
+Перед ним [`92e9ad1`](https://github.com/Di-kairos/Rubis/commit/92e9ad1) —
 `fix(library): DSD label cannot overflow on an absurd sample rate` (2026-12-23; MusicLibrary 127/127; не в релизе).
 Перед ним [`ea6e4e0`](https://github.com/Di-kairos/Rubis/commit/ea6e4e0) —
 `Merge branch 'feat/albums-views': Albums as Showcase, Grid and List (D-030)` (2026-12-23, MacBook; MusicLibrary 127/127,
