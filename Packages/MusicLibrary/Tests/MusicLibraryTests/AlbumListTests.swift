@@ -85,4 +85,10 @@ struct AlbumListTests {
         #expect(filtered.first?.trackCount == 2)
         #expect(try rows().count == 2)
     }
+
+    @Test func dsdIsNamedByItsRate() {
+        #expect(AlbumListRow.formatLabel(codec: "dsf", sampleRate: 11_289_600) == "DSD256")
+        #expect(AlbumListRow.formatLabel(codec: "dsf", sampleRate: 2_822_400) == "DSD64")
+        #expect(AlbumListRow.formatLabel(codec: "flac", sampleRate: 44_100) == "FLAC · 44.1")
+    }
 }

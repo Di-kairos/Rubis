@@ -23,7 +23,9 @@ struct AlbumsGridView: View {
     var body: some View {
         Group {
             if albums.isEmpty {
-                if loaded { AlbumsEmptyState(source: source) }
+                // Never an empty branch: modifiers on a Group reach its children
+                // only, so with no child the observation task would not start.
+                if loaded { AlbumsEmptyState(source: source) } else { DS.Color.bgBase }
             } else {
                 grid
                     .disabled(isOpen)
@@ -40,7 +42,10 @@ struct AlbumsGridView: View {
             }
         }
         .background(DS.Color.bgBase)
-        .onChange(of: isOpen) { if isOpen { env.shelfFocused = false } }
+        // The grid keeps key focus under the opened album, so the focus change
+        // that normally flips the flag never comes: ←→ seek while an album is
+        // open and move through the grid again once it is closed.
+        .onChange(of: isOpen) { env.shelfFocused = !isOpen }
         .onChange(of: source?.id) {
             pendingOpen?.cancel()
             isOpen = false
@@ -75,6 +80,9 @@ struct AlbumsGridView: View {
                         AlbumCard(album: album, isSelected: selected?.id == album.id)
                             .id(album.id)
                             .onClick(select: { open(album) }) { play(album) }
+                            // One element per card for VoiceOver, not card plus face.
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(album.title), \(album.albumArtist ?? "")")
                             .accessibilityAddTraits(
                                 selected?.id == album.id ? [.isButton, .isSelected] : .isButton
                             )

@@ -20,7 +20,7 @@ struct AlbumColumns: Equatable {
     let format: Bool
 
     static func fitting(width: CGFloat) -> AlbumColumns {
-        AlbumColumns(year: width >= 460, tracks: width >= 540, format: width >= 640)
+        AlbumColumns(year: width >= 520, tracks: width >= 620, format: width >= 760)
     }
 }
 
@@ -42,7 +42,9 @@ struct AlbumsListView: View {
     var body: some View {
         Group {
             if rows.isEmpty {
-                if loaded { AlbumsEmptyState(source: source) }
+                // Never an empty branch: modifiers on a Group reach its children
+                // only, so with no child the observation task would not start.
+                if loaded { AlbumsEmptyState(source: source) } else { DS.Color.bgBase }
             } else {
                 GeometryReader { geo in
                     let columns = AlbumColumns.fitting(width: geo.size.width)

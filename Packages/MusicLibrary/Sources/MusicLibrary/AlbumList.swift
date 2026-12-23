@@ -13,6 +13,16 @@ public struct AlbumListRow: Identifiable, Equatable, Sendable {
     /// "FLAC · 96", "Mixed" when tracks disagree, empty when the rate is unknown.
     public let format: String
 
+    /// "FLAC · 96" for PCM; DSD is named by its multiple of 2.8224 MHz
+    /// ("DSD256"), since "DSF · 11289.6" reads as noise.
+    static func formatLabel(codec: String, sampleRate: Int) -> String {
+        let dsd64 = 2_822_400
+        if ["dsf", "dff"].contains(codec.lowercased()), sampleRate % dsd64 == 0 {
+            return "DSD\(64 * sampleRate / dsd64)"
+        }
+        return "\(codec.uppercased()) · \(String(format: "%g", Double(sampleRate) / 1000))"
+    }
+
     /// Rows come from the database, where the id is always set.
     public var id: Int64 { album.id ?? -1 }
 
@@ -70,7 +80,7 @@ extension LibraryObservation {
             } else if codec.isEmpty || rate <= 0 {
                 format = ""
             } else {
-                format = "\(codec.uppercased()) · \(String(format: "%g", Double(rate) / 1000))"
+                format = AlbumListRow.formatLabel(codec: codec, sampleRate: rate)
             }
             let tag: String = album.albumArtist ?? ""
             return AlbumListRow(
