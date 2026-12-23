@@ -204,9 +204,14 @@ struct TransportBar: View {
             row("Bit-perfect", status.isBitPerfect ? "yes" : "no")
             if !status.isBitPerfect {
                 DSText(
-                    status.isExclusive
-                        ? "Rate mismatch — resampling"
-                        : "No exclusive access — mixed by CoreAudio",
+                    !status.isExclusive
+                        ? "No exclusive access — mixed by CoreAudio"
+                        : status.dsdPath == .pcmConversion
+                            ? "DSD converted to PCM"
+                        : status.dsdPath == nil
+                            && status.deviceSampleRate != status.sourceSampleRate
+                            ? "Rate mismatch — resampling"
+                            : "An exact path is not confirmed",
                     style: .caption, color: DS.Color.warning)
             }
             // Отчёт о тракте (фишка A): то же состояние текстом, который можно

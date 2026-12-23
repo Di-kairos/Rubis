@@ -199,6 +199,7 @@ struct GeneralSettings: View {
 struct LibrarySettings: View {
     @Environment(AppEnvironment.self) private var env
     @State private var sources: [Source] = []
+    @State private var removeError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -225,6 +226,9 @@ struct LibrarySettings: View {
                 }
             }
             .frame(maxHeight: 240)
+            if let removeError {
+                DSText(removeError, style: .caption, color: DS.Color.warning, lines: 3)
+            }
             HStack {
                 Button("Add Folder…") { addFolder() }
                 Spacer()
@@ -258,10 +262,33 @@ struct LibrarySettings: View {
         if alert.runModal() == .alertFirstButtonReturn {
             // У сервера вместе с записью уходит пароль — иначе он остался бы
             // в связке сиротой (SPEC §6.1).
+            removeError = nil
+            var passwordRemoved = false
             if source.kind == .subsonic, let url = source.serverUrl, let user = source.username {
-                SubsonicPasswordStore.delete(host: SubsonicAccount.host(of: url), username: user)
+                let removed = SubsonicPasswordStore.delete(
+                    host: SubsonicAccount.host(of: url), username: user)
+                guard removed == errSecSuccess else {
+                    removeError =
+                        "“\(source.displayName)” not removed — its password could not be "
+                        + "removed from Keychain: "
+                        + SubsonicPasswordStore.message(for: removed)
+                    return
+                }
+                passwordRemoved = true
             }
-            try? env.sourceRepo.delete(id: source.id)
+            do {
+                try env.sourceRepo.delete(id: source.id)
+            } catch {
+                removeError =
+                    "“\(source.displayName)” is still in the library: "
+                    + error.localizedDescription
+                    + (passwordRemoved ? " Its password is no longer in Keychain." : "")
+                return
+            }
+            // Клиент сервера держит пароль в памяти — убрать вместе с записью.
+            if source.kind == .subsonic {
+                Task { await env.remote.unregister(sourceId: source.id) }
+            }
             env.sourcesDidChange()
             reload()
         }

@@ -44,8 +44,11 @@ enum SubsonicPasswordStore {
         return String(data: data, encoding: .utf8)
     }
 
-    static func delete(host: String, username: String) {
-        SecItemDelete(base(host: host, username: username) as CFDictionary)
+    /// `errSecSuccess` — пароля в связке больше нет (в том числе если его там
+    /// и не было). Любой другой код — запись могла остаться: экран обязан это сказать.
+    static func delete(host: String, username: String) -> OSStatus {
+        let status = SecItemDelete(base(host: host, username: username) as CFDictionary)
+        return status == errSecItemNotFound ? errSecSuccess : status
     }
 
     private static func base(host: String, username: String) -> [String: Any] {

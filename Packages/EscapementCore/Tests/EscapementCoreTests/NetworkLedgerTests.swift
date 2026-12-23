@@ -34,6 +34,21 @@ struct NetworkLedgerTests {
         #expect(await ledger.capacity == 1000)
     }
 
+    @Test func clearThatCannotDeleteTheFileSaysSoAndKeepsTheEvents() async throws {
+        let file = tempFile()
+        let dir = file.deletingLastPathComponent()
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+            try? FileManager.default.removeItem(at: dir)
+        }
+        let ledger = NetworkLedger(fileURL: file)
+        await ledger.record(host: "a.example", purpose: "Test", succeeded: true, bytes: 1)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: dir.path)
+        #expect(await ledger.clear() == false)
+        #expect(await ledger.events().count == 1)
+        #expect(await ledger.clearedAt() == nil)
+    }
+
     @Test func summaryGroupsByHostAndCountsFailures() {
         let summary = NetworkLedger.summarize([
             event("en.wikipedia.org", secondsAgo: 30),

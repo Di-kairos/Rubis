@@ -15,14 +15,15 @@ struct NetworkSettings: View {
     @State private var total = 0
     @State private var clearedAt: Date?
     @State private var capacity = 1000
+    @State private var clearFailed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             DSText(headline, style: .title)
             DSText(
-                "Rubis talks to the network only when you switch something on. "
-                    + "Album notes are off by default; update checks come from Sparkle.",
-                style: .caption, color: DS.Color.textSecondary)
+                "Rubis checks for its own updates through Sparkle. Everything else talks to "
+                    + "the network only when you switch it on; album notes are off by default.",
+                style: .caption, color: DS.Color.textSecondary, lines: 2)
             DSText(
                 "Shows up to \(capacity.formatted()) recent recorded network operations. "
                     + "Some network activity may not appear here.",
@@ -49,12 +50,17 @@ struct NetworkSettings: View {
                 .frame(maxHeight: 260)
             }
 
+            if clearFailed {
+                DSText(
+                    "The log could not be cleared.",
+                    style: .caption, color: DS.Color.warning)
+            }
             HStack {
                 Button("Refresh") { reload() }
                 Spacer()
                 Button("Clear log", role: .destructive) {
                     Task {
-                        await env.networkLedger.clear()
+                        clearFailed = !(await env.networkLedger.clear())
                         reload()
                     }
                 }

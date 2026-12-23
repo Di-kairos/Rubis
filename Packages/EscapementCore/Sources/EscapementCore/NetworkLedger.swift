@@ -68,12 +68,23 @@ public actor NetworkLedger {
     /// Очистка убирает события и их счётчики; остаётся только отметка
     /// начала нового периода — чтобы пустой список читался как «после
     /// очистки», а не как «запросов не было никогда».
-    public func clear() {
+    ///
+    /// `false` — файл журнала удалить не удалось: записи остались на диске
+    /// и в списке, экран обязан сказать об этом, а не показать пустоту.
+    @discardableResult
+    public func clear() -> Bool {
+        do {
+            try FileManager.default.removeItem(at: fileURL)
+        } catch let error as CocoaError where error.code == .fileNoSuchFile {
+            // нечего удалять — журнал и так пуст
+        } catch {
+            return false
+        }
         loaded = []
-        try? FileManager.default.removeItem(at: fileURL)
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? Data("\(Date().timeIntervalSince1970)".utf8).write(to: clearedMarkURL)
+        return true
     }
 
     /// Когда журнал очищали в последний раз; nil — ни разу.

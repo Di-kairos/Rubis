@@ -32,7 +32,7 @@ Second, the receipt. On any playing track the player writes out, in plain text, 
 
 There is no telemetry here. Not because I promise it, but because there is nothing to collect with: the code that would do it doesn't exist in the project.
 
-Promises are cheap, so there is a ledger. Every outgoing connection: where, why, how it ended, how many bytes. On a clean install it says that nothing has left the machine. That is the only privacy claim I'll defend, because the code writes it, not me.
+Promises are cheap, so there is a ledger. Every outgoing connection: where, why, how it ended, how many bytes. On a clean install it holds nothing but the player's own update check. That is the only privacy claim I'll defend, because the code writes it, not me.
 
 Album notes stay silent until you switch them on. The player does fetch its own updates — that one is my call, and it shows up in the same ledger, first line.
 

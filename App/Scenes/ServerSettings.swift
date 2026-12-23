@@ -115,13 +115,13 @@ struct ServerSettings: View {
             HStack(spacing: DS.Space.sm) {
                 Image(systemName: "checkmark.circle").foregroundStyle(DS.Color.accent)
                     .accessibilityHidden(true)
-                DSText(text, style: .caption, color: DS.Color.textSecondary)
+                DSText(text, style: .caption, color: DS.Color.textSecondary, lines: 3)
             }
         case .failed(let text):
             HStack(spacing: DS.Space.sm) {
                 Image(systemName: "exclamationmark.triangle").foregroundStyle(DS.Color.warning)
                     .accessibilityHidden(true)
-                DSText(text, style: .caption, color: DS.Color.textSecondary)
+                DSText(text, style: .caption, color: DS.Color.textSecondary, lines: 3)
             }
         }
     }
@@ -231,10 +231,16 @@ struct ServerSettings: View {
                 try env.sourceRepo.upsert(source)
             }
             existing = source
-            if let stale = SubsonicCredentialKey.stale(old: oldKey, new: newKey) {
-                SubsonicPasswordStore.delete(host: stale.host, username: stale.username)
-            }
             status = .ok("Saved")
+            if let stale = SubsonicCredentialKey.stale(old: oldKey, new: newKey) {
+                let removed = SubsonicPasswordStore.delete(
+                    host: stale.host, username: stale.username)
+                if removed != errSecSuccess {
+                    status = .failed(
+                        "Saved, but the old password could not be removed from Keychain: "
+                            + SubsonicPasswordStore.message(for: removed))
+                }
+            }
             // Живой клиент воспроизведения — на новые адрес и пароль сразу,
             // а не после перезапуска или следующего Sync.
             Task { await env.remote.register(source: source) }
@@ -279,10 +285,27 @@ struct ServerSettings: View {
         alert.addButton(withTitle: "Remove")
         alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
+        // Алерт обещал удалить пароль: связка отказала — сервер остаётся, обещание не нарушено.
+        var passwordRemoved = false
         if let url = source.serverUrl, let user = source.username {
-            SubsonicPasswordStore.delete(host: SubsonicAccount.host(of: url), username: user)
+            let removed = SubsonicPasswordStore.delete(
+                host: SubsonicAccount.host(of: url), username: user)
+            guard removed == errSecSuccess else {
+                status = .failed(
+                    "Server not removed — its password could not be removed from Keychain: "
+                        + SubsonicPasswordStore.message(for: removed))
+                return
+            }
+            passwordRemoved = true
         }
-        try? env.sourceRepo.delete(id: source.id)
+        do {
+            try env.sourceRepo.delete(id: source.id)
+        } catch {
+            status = .failed(
+                "The server is still in the library: \(error.localizedDescription)"
+                    + (passwordRemoved ? " Its password is no longer in Keychain." : ""))
+            return
+        }
         Task { await env.remote.unregister(sourceId: source.id) }
         env.sourcesDidChange()
         existing = nil
