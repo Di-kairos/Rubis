@@ -28,6 +28,7 @@ struct EscapementApp: App {
     @AppStorage(SettingsKey.globalMediaKeys) private var globalMediaKeys = false
     @AppStorage(SettingsKey.miniPlayerOnTop) private var miniPlayerOnTop = false
     @AppStorage(SettingsKey.appearance) private var appearance = AppAppearance.system.rawValue
+    @AppStorage(SettingsKey.albumsView) private var albumsView = AlbumsViewMode.fallback
     /// Sparkle (D-005): проверка и установка обновлений из rubis-releases.
     /// Делегат нужен ради журнала соединений — проверка обновления такой же
     /// исходящий запрос, как и всё остальное.
@@ -144,6 +145,16 @@ struct EscapementApp: App {
                     .keyboardShortcut("l", modifiers: [.command])
                 Button("New Playlist") { env.createPlaylist() }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
+                Divider()
+                // Toggles, not buttons: the menu ticks the current view.
+                ForEach(AlbumsViewMode.allCases) { mode in
+                    Toggle(
+                        "as \(mode.title)",
+                        isOn: Binding(
+                            get: { albumsView == mode }, set: { _ in albumsView = mode })
+                    )
+                    .keyboardShortcut(mode.shortcut, modifiers: [.command])
+                }
             }
         }
 

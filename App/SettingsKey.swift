@@ -8,6 +8,8 @@ enum SettingsKey {
     static let miniPlayerOnTop = "ui.miniPlayerOnTop"
     static let globalMediaKeys = "keys.globalMediaKeys"
     static let appearance = "ui.appearance"
+    /// Showcase / Grid / List of the Albums section (D-030).
+    static let albumsView = "ui.albumsView"
     /// Открытая вкладка Settings — чтобы другой экран мог привести на нужную.
     static let settingsTab = "ui.settingsTab"
     /// Потолок кэша скачанных с сервера треков, в гигабайтах (SPEC §6.2).

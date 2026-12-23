@@ -52,6 +52,7 @@ struct MainWindow: View {
                 storedSection = value
             })
     }
+    @AppStorage(SettingsKey.albumsView) private var albumsView = AlbumsViewMode.fallback
     @State private var selectedAlbum: Album?
     /// Активный источник-фильтр (сессия 05): клик по источнику в сайдбаре
     /// показывает в Albums только его альбомы — источники как «направления»
@@ -82,7 +83,7 @@ struct MainWindow: View {
                     case .playlists:
                         PlaylistsView()
                     default:
-                        AlbumsShowcase(featured: $selectedAlbum, source: sourceFilter)
+                        AlbumsSection(selected: $selectedAlbum, source: sourceFilter)
                     }
                 }
             } else {
@@ -122,6 +123,11 @@ struct MainWindow: View {
         // где спрашивают имя.
         .onChange(of: env.pendingNewPlaylistTracks) {
             if env.pendingNewPlaylistTracks != nil { section.wrappedValue = .playlists }
+        }
+        // ⌘1/⌘2/⌘3 from another section: go where the chosen view is.
+        .onChange(of: albumsView) {
+            env.searchText = ""
+            section.wrappedValue = .albums
         }
         // ⌘L: показать альбом играющего трека (SPEC §7.6).
         .onChange(of: env.revealCurrentTrigger) {
