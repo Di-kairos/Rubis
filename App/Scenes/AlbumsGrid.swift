@@ -22,14 +22,7 @@ struct AlbumsShowcase: View {
     var body: some View {
         Group {
             if albums.isEmpty {
-                DSText(
-                    source == nil
-                        ? "Drop a music folder here, or add one in Settings (⌘,) → Library"
-                        : "No albums in “\(source?.displayName ?? "")” yet — rescan or add music",
-                    style: .body,
-                    color: DS.Color.textMuted
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                AlbumsEmptyState(source: source)
             } else {
                 // Обложка витрины и полка идут за высотой окна: на минимальной
                 // высоте прежние 240 + 108 не оставляли места ни трек-листу,
@@ -157,18 +150,45 @@ struct AlbumCard: View {
     let album: Album
     let isSelected: Bool
     @Environment(AppEnvironment.self) private var env
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
+
+    var body: some View {
+        AlbumCardFace(
+            title: album.title, artist: album.albumArtist ?? "", image: coverImage,
+            isSelected: isSelected, hovering: hovering
+        ) {
+            env.play(album: album)
+        }
+        .onHover { hovering = $0 }
+    }
+
+    private var coverImage: NSImage? {
+        guard let hash = album.coverHash,
+            let url = env.covers.url(hash: hash, size: 256)
+        else { return nil }
+        return NSImage(contentsOf: url)
+    }
+}
+
+/// The card's look without the environment, so it can be previewed.
+struct AlbumCardFace: View {
+    let title: String
+    let artist: String
+    var image: NSImage?
+    let isSelected: Bool
+    var hovering = false
+    var play: () -> Void = {}
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.xs) {
             ZStack(alignment: .bottomTrailing) {
                 DSCoverImage(
-                    image: coverImage, size: DS.Metrics.albumGridCover,
+                    image: image, size: DS.Metrics.albumGridCover,
                     radius: DS.Radius.card)
                 if hovering {
                     Button {
-                        env.play(album: album)
+                        play()
                     } label: {
                         Image(systemName: "play.fill")
                             .font(.system(size: 16))
@@ -179,7 +199,7 @@ struct AlbumCard: View {
                     }
                     .buttonStyle(.plain)
                     .padding(DS.Space.sm)
-                    .accessibilityLabel("Play \(album.title)")
+                    .accessibilityLabel("Play \(title)")
                 }
             }
             // Выбранный альбом — тонкое золотое кольцо вокруг обложки (D-007).
@@ -191,21 +211,13 @@ struct AlbumCard: View {
             // а не «двигаем мгновенно».
             .offset(y: hovering && !reduceMotion ? -2 : 0)
             .dsAnimation(DS.Motion.hover, value: hovering)
-            DSText(album.title, style: .body)
+            DSText(title, style: .body)
             DSText(
-                album.albumArtist ?? "", style: .caption,
+                artist, style: .caption,
                 color: DS.Color.textSecondary)
         }
         .frame(width: DS.Metrics.albumGridCover)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
-        .accessibilityLabel("\(album.title), \(album.albumArtist ?? "")")
-    }
-
-    private var coverImage: NSImage? {
-        guard let hash = album.coverHash,
-            let url = env.covers.url(hash: hash, size: 256)
-        else { return nil }
-        return NSImage(contentsOf: url)
+        .accessibilityLabel("\(title), \(artist)")
     }
 }

@@ -12,6 +12,8 @@ import SwiftUI
 struct KeyboardListNavigation: ViewModifier {
     let count: Int
     var horizontal = false
+    /// Grid width in items: ↑↓ jump by a row, ←→ by one.
+    var columns = 1
     @Binding var index: Int?
     let activate: (Int) -> Void
 
@@ -39,9 +41,13 @@ struct KeyboardListNavigation: ViewModifier {
                 case .return:
                     guard let index, (0..<count).contains(index) else { return .ignored }
                     activate(index)
-                case .upArrow, .leftArrow:
+                case .upArrow:
+                    move(-columns)
+                case .leftArrow:
                     move(-1)
-                case .downArrow, .rightArrow:
+                case .downArrow:
+                    move(columns)
+                case .rightArrow:
                     move(1)
                 default:
                     return .ignored
@@ -73,11 +79,12 @@ extension View {
     /// ↑↓ по `count` элементам с Return на текущем; `horizontal: true`
     /// добавляет ←→ (горизонтальная полка).
     func keyboardNavigable(
-        count: Int, horizontal: Bool = false, index: Binding<Int?>,
+        count: Int, horizontal: Bool = false, columns: Int = 1, index: Binding<Int?>,
         activate: @escaping (Int) -> Void
     ) -> some View {
         modifier(
             KeyboardListNavigation(
-                count: count, horizontal: horizontal, index: index, activate: activate))
+                count: count, horizontal: horizontal, columns: columns, index: index,
+                activate: activate))
     }
 }
