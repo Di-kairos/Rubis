@@ -6,12 +6,16 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.11 (42)"
-head: "7580ef4"
-tests: "331 passed in 5 packages (DesignSystem 9, Core 80, MusicLibrary 123, Playback 79, Subsonic 44) + EscapementTests 29/29; app Debug without warnings (Xcode 27)"
+head: "ea6e4e0"
+tests: "MusicLibrary 127/127 и EscapementTests 36/36 (прогон 2026-12-23); DesignSystem, Core, Playback, Subsonic в сессии 30 не запускались; app Debug without warnings (Xcode 27)"
 last_session: 29
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Albums — три вида (D-030) влиты в main ea6e4e0 (2026-12-23, MacBook): Showcase / Grid / List, сегменты в шапке раздела и View ⌘1/⌘2/⌘3, вид переживает перезапуск, выбранный альбом общий. MusicLibrary 127/127, EscapementTests 36/36. Проверено на Debug-стенде на копии базы (258 альбомов): три вида, открытие альбома кликом и Esc, сортировка таблицы, перенос выбора между видами, минимальное окно 900×652. Ревью Sonnet через better-interface: Needs changes, правки внесены. Не проверено: двойной клик «играть», стрелки в сетке после Esc (автоматика в фоне клавиши не доносит), тёмная тема, VoiceOver, плавность прокрутки. Не сделано: контекстное меню в таблице. Не в релизе"
+  - "Живое обновление 0.11.10 → 0.11.11 пройдено 2026-12-23 (MacBook): после выхода из плеера в /Applications стоит сборка 42, spctl — accepted / Notarized Developer ID. Первое обновление по подписанной ленте"
+  - "Смена ключа обновлений закрыта владельцем (D-036): D-035 отменён, ветка wip/key-rotation не развивается, тесты bats не запускать — открывают окно связки ключей"
+  - "Запрос владельца S30: аудит с коллегами (Codex, Antigravity) — общая концепция Rubis, реализация, что улучшить и оптимизировать, UX. После Albums; запись в TASKS «Запросы владельца S30»"
   - "Сессия 29 закрыта 2026-12-21 (MacBook): отчёт docs/sessions/progress-report-session29.md, kickoff SESSION_30_KICKOFF.md. Фокус 30: итог живого обновления 0.11.10 → 0.11.11 у владельца, затем Albums — три вида (D-030) и Album Radio (D-028); при подключённом QX13 — клавиши громкости, двойной клик, 9.6, DSD128 с DoP"
   - "Релиз 0.11.11 (42) опубликован 2026-12-21 (MacBook) из aff9b84: RUBIS_RELEASE=1 make-dmg, пакеты зелёные, нотаризация Accepted, staple, скачанный образ accepted / Notarized Developer ID, sha256 34d97b84…, 12928909 байт. Порядок D-033 выдержан: сначала подписана живая лента 0.11.10 (appcast b282902), затем выпуск (appcast 9e303fb, item 42) — обе редакции сверены по живой ссылке и проходят sign_update --verify. В нём: клавиши громкости → ЦАП (ae17c74, D-031), двойной клик по строке (1401e3d), DISCSUBTITLE (05753c0, D-032), подписанная лента (fd56bbd, D-033), Check It Yourself (4686231, D-034). sign-appcast.sh падал на X10 (hdiutil не монтирует на том без владельцев) — be5a782, точка монтирования в системном temp; правка без ревью Codex. Не проверено: живое обновление 0.11.10 → 0.11.11 и следующее с 0.11.11 (первое по обязательной подписи); на QX13 — клавиши громкости и Mute, двойной клик, 9.6, DSD128 с DoP. Дальше: Albums — три вида (D-030), Album Radio (D-028)"
   - "Сессия 28 закрыта 2026-12-21 (MacBook): отчёт docs/sessions/progress-report-session28.md, kickoff SESSION_29_KICKOFF.md. Фокус 29: релиз 0.11.11 (сначала подписать живую ленту, D-033), живые проверки на QX13 (клавиши громкости, двойной клик, 9.6, DSD128 с DoP), затем Albums — три вида (D-030) и Album Radio (D-028)"
@@ -73,7 +77,10 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`7580ef4`](https://github.com/Di-kairos/Rubis/commit/7580ef4) —
+Текущий HEAD: [`ea6e4e0`](https://github.com/Di-kairos/Rubis/commit/ea6e4e0) —
+`Merge branch 'feat/albums-views': Albums as Showcase, Grid and List (D-030)` (2026-12-23, MacBook; MusicLibrary 127/127,
+EscapementTests 36/36, проход на Debug-стенде; двойной клик, тёмная тема и VoiceOver не проверены; не в релизе).
+Перед ним [`7580ef4`](https://github.com/Di-kairos/Rubis/commit/7580ef4) —
 `fix(honesty): screens and texts stop claiming more than was done (external audit)` (EscapementTests 31/31,
 EscapementCore 81/81; не в релизе). Перед ним — `e490de5`
 `feat(check-it-yourself): Russian text for the Check It Yourself screen`. Предыдущий код — `c0a4fbb`
