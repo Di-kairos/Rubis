@@ -8,10 +8,12 @@ stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.11 (42)"
 head: "57c9fa8"
 tests: "MusicLibrary 127/127 и EscapementTests 36/36 (прогон 2026-12-23); DesignSystem, Core, Playback, Subsonic в сессии 30 не запускались; app Debug without warnings (Xcode 27)"
-last_session: 29
+last_session: 30
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Сессия 30 закрыта 2026-12-26 (MacBook): отчёт docs/sessions/progress-report-session30.md, kickoff SESSION_31_KICKOFF.md. Фокус 31: решение владельца по аудиту (D-038) — рекомендован пакет аудиотракта: DoP при неподтверждённой частоте и гонка режимов DSD в Player.swift; затем Album Shuffle, отмена удаления плейлиста, клик в перемешанной очереди; Album Radio (D-028)"
+  - "Аудит с коллегами (D-038): Codex gpt-6.3-astra — Needs changes, 31 находка, 6 сверены с кодом и подтверждены, одна исправлена (57c9fa8). Antigravity не ответил — встал на запросе разрешения. Текст: tri-mozga-out/2026-12-23-concept-audit/codex-audit.md (только X10)"
   - "Albums — три вида (D-030) влиты в main ea6e4e0 (2026-12-23, MacBook): Showcase / Grid / List, сегменты в шапке раздела и View ⌘1/⌘2/⌘3, вид переживает перезапуск, выбранный альбом общий. MusicLibrary 127/127, EscapementTests 36/36. Проверено на Debug-стенде на копии базы (258 альбомов): три вида, открытие альбома кликом и Esc, сортировка таблицы, перенос выбора между видами, минимальное окно 900×652. Ревью Sonnet через better-interface: Needs changes, правки внесены. Не проверено: двойной клик «играть», стрелки в сетке после Esc (автоматика в фоне клавиши не доносит), тёмная тема, VoiceOver, плавность прокрутки. Не сделано: контекстное меню в таблице. Не в релизе"
   - "Живое обновление 0.11.10 → 0.11.11 пройдено 2026-12-23 (MacBook): после выхода из плеера в /Applications стоит сборка 42, spctl — accepted / Notarized Developer ID. Первое обновление по подписанной ленте"
   - "Смена ключа обновлений закрыта владельцем (D-036): D-035 отменён, ветка wip/key-rotation не развивается, тесты bats не запускать — открывают окно связки ключей"
