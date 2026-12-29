@@ -382,6 +382,10 @@ public actor Player {
     private func startCurrent(seekTo offset: TimeInterval? = nil) async {
         generation &+= 1
         let mine = generation
+        // The charge stays in the engine until `engine.play` below replaces
+        // the queue, and device preparation can outlast the sounding track:
+        // closed here, the charged track cannot sound in that window.
+        _ = armed?.proxy.revoke()
         armed = nil
         guard queue.indices.contains(index) else {
             await stop()
@@ -724,6 +728,11 @@ public actor Player {
     /// ponytail: окно «B ушёл в active между проверкой и очисткой» остаётся —
     /// закрывать выборочной отменой, если движок её опубликует.
     private func armGapless() async {
+        // A start in flight arms by itself once its decoder is in the engine.
+        switch state {
+        case .playing, .paused: break
+        default: return
+        }
         let nextIndex = PlaybackOrder.next(after: index, count: queue.count, repeatMode: repeatMode)
         // `repeat track` даёт next == index: то же вхождение открывается вторым
         // декодером и склеивается с самим собой (D-023). Частота совпадает по
@@ -755,9 +764,15 @@ public actor Player {
                     return
                 }
             }
-        } else {
-            engine.clearQueue()
         }
+        // `engine.play` only queues the decoder; the decoding thread takes it
+        // later, and the engine can clear nothing but its whole queue. So the
+        // next track is charged only once the current one is out of the queue
+        // and sounding: `nowPlayingChanged` calls back here. Charging earlier
+        // meant clearing the queue with the just-started track still in it —
+        // the engine stopped with the next track loaded while the state said
+        // "playing" (owner's recording, 2026-12-29).
+        guard engine.nowPlayingID == currentDecoderID else { return }
         guard let nextIndex, nextSource != nil, queue.indices.contains(nextIndex) else { return }
         let next = queue[nextIndex]
         // Gapless only at the same real rate; DSD transitions restart cleanly.
@@ -934,6 +949,11 @@ public actor Player {
                 case .playing, .paused: true
                 default: false
                 }
+            if armed == nil, decoderID == currentDecoderID, transportIsLive {
+                // The started track is sounding: now its successor is charged.
+                await armGapless()
+                return
+            }
             guard let armed, decoderID == armed.decoder, armed.generation == generation,
                 transportIsLive
             else { return }

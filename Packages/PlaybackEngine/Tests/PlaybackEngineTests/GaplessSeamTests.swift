@@ -46,10 +46,13 @@ private struct FakeDevices: AudioDevicesProviding {
 private final class FakeEngine: PlaybackEngineDriving, @unchecked Sendable {
     private(set) var playing: (any PCMDecoding)?
     private(set) var queued: [any PCMDecoding] = []
+    private(set) var activeUnheard: (any PCMDecoding)?
     private(set) var clears = 0
     private(set) var playCalls = 0
     private(set) var isPaused = false
     var activateArmedOnClear = false
+    /// `true` — decoding thread ещё не забрал новый декодер: он лежит в очереди.
+    var dequeueLagsPlay = false
     var currentTime: TimeInterval? = 12.5
     var totalTime: TimeInterval? = 60
 
@@ -57,17 +60,19 @@ private final class FakeEngine: PlaybackEngineDriving, @unchecked Sendable {
     var queueIsEmpty: Bool { queued.isEmpty }
 
     func play(_ decoder: any PCMDecoding) throws {
-        playing = decoder
         queued.removeAll()
+        if dequeueLagsPlay { queued = [decoder] } else { playing = decoder }
         isPaused = false
         playCalls += 1
     }
     func enqueue(_ decoder: any PCMDecoding) throws { queued.append(decoder) }
     func clearQueue() {
         clears += 1
-        if activateArmedOnClear, let next = queued.first {
+        if activateArmedOnClear, !queued.isEmpty {
             // Окно гонки: декодер уже ушёл в active, и очистка его не достаёт.
-            playing = next
+            // Active — ещё не слышен: `nowPlaying` движка меняется только с
+            // началом рендера, поэтому `playing` остаётся прежним.
+            activeUnheard = queued.removeFirst()
             activateArmedOnClear = false
         }
         queued.removeAll()
@@ -130,6 +135,30 @@ struct GaplessSeamTests {
             item(url, id: 3, title: "X"),
         ]
         return (player, engine, items)
+    }
+
+    /// Повторный Play во время игры: `play` движка лишь кладёт декодер в
+    /// очередь, забирает его decoding thread. Следующий трек заряжается
+    /// только после этого — иначе его снятие очистило бы очередь вместе с
+    /// только что запущенным.
+    @Test func theNextTrackIsChargedOnlyOnceTheStartedOneLeftTheQueue() async throws {
+        let (player, engine, items) = try rig()
+        await player.play(items: items)
+        engine.dequeueLagsPlay = true
+        await player.play(items: items)
+        #expect(engine.queued.count == 1, "в очереди движка только запущенный A")
+
+        // Смена режима в этом окне не трогает очередь движка.
+        await player.setRepeatMode(.all)
+        await player.setRepeatMode(.off)
+        #expect(engine.clears == 0)
+        #expect(engine.queued.count == 1)
+        #expect(engine.playCalls == 2)
+
+        engine.promoteQueuedToPlaying()
+        await player.rearmGapless()
+        #expect(engine.queued.count == 1, "A звучит, B заряжен")
+        #expect(engine.clears == 0)
     }
 
     /// Задержанный callback B плюс Play Next X: движок уже перешёл на
