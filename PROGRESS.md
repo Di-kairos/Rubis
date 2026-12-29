@@ -6,12 +6,13 @@ repo: https://github.com/Di-kairos/Rubis.git
 status: active
 stack: [Swift 6, SwiftUI, SPM, SFBAudioEngine, CAAudioHardware, GRDB, SQLite/FTS5, Sparkle]
 hosting: "local macOS app (arm64, macOS 15+), autoupdate через Di-kairos/rubis-releases; опубликована 0.11.11 (42)"
-head: "57c9fa8"
-tests: "MusicLibrary 127/127 и EscapementTests 36/36 (прогон 2026-12-23); DesignSystem, Core, Playback, Subsonic в сессии 30 не запускались; app Debug without warnings (Xcode 27)"
-last_session: 30
+head: "907a241"
+tests: "EscapementCore 81/81 и EscapementTests 36/36 (прогон 2026-12-29); MusicLibrary 127/127 (2026-12-23); DesignSystem, Core, Playback, Subsonic в сессии 30 не запускались; app Debug without warnings (Xcode 27)"
+last_session: 31
 last_reviewed: 2026-10-05
 keywords: [music-player, macos, bit-perfect, audio, flac, dsd, subsonic, navidrome, swiftui, sparkle]
 next_actions:
+  - "Сессия 31 (2026-12-29, MacBook): запись экрана владельца, три бага (TASKS «Запросы владельца S31», D-039). Закрыты: полка витрины 622c82e, отказ в транспорте 907a241 — не в релизе. Открыт: после двойного клика по играющему альбому звук пропал на 5,6 с при состоянии «играет» — причина не найдена, воспроизводится на настоящем движке"
   - "Сессия 30 закрыта 2026-12-26 (MacBook): отчёт docs/sessions/progress-report-session30.md, kickoff SESSION_31_KICKOFF.md. Фокус 31: решение владельца по аудиту (D-038) — рекомендован пакет аудиотракта: DoP при неподтверждённой частоте и гонка режимов DSD в Player.swift; затем Album Shuffle, отмена удаления плейлиста, клик в перемешанной очереди; Album Radio (D-028)"
   - "Аудит с коллегами (D-038): Codex gpt-6.3-astra — Needs changes, 31 находка, 6 сверены с кодом и подтверждены, одна исправлена (57c9fa8). Antigravity не ответил — встал на запросе разрешения. Текст: tri-mozga-out/2026-12-23-concept-audit/codex-audit.md (только X10)"
   - "Albums — три вида (D-030) влиты в main ea6e4e0 (2026-12-23, MacBook): Showcase / Grid / List, сегменты в шапке раздела и View ⌘1/⌘2/⌘3, вид переживает перезапуск, выбранный альбом общий. MusicLibrary 127/127, EscapementTests 36/36. Проверено на Debug-стенде на копии базы (258 альбомов): три вида, открытие альбома кликом и Esc, сортировка таблицы, перенос выбора между видами, минимальное окно 900×652. Ревью Sonnet через better-interface: Needs changes, правки внесены. Не проверено: двойной клик «играть», стрелки в сетке после Esc (автоматика в фоне клавиши не доносит), тёмная тема, VoiceOver, плавность прокрутки. Не сделано: контекстное меню в таблице. Не в релизе"
@@ -79,8 +80,12 @@ links:
 
 ## Текущее состояние
 
-Текущий HEAD: [`57c9fa8`](https://github.com/Di-kairos/Rubis/commit/57c9fa8) —
-`fix(albums): View shortcuts open Albums even when the view is unchanged` (2026-12-23; сборка Debug прошла, EscapementTests 36/36 до удаления лишней строки; не в релизе).
+Текущий HEAD: [`907a241`](https://github.com/Di-kairos/Rubis/commit/907a241) —
+`fix(transport): a refused track keeps its cover and shows no stale length` (2026-12-29; EscapementCore 81/81, EscapementTests 36/36, проверено на Debug-стенде; не в релизе).
+Перед ним [`622c82e`](https://github.com/Di-kairos/Rubis/commit/622c82e) —
+`fix(albums): a click on the shelf always shows the clicked album` (2026-12-29; D-039; не в релизе).
+Перед ним [`57c9fa8`](https://github.com/Di-kairos/Rubis/commit/57c9fa8) —
+`fix(albums): View shortcuts open Albums even when the view is unchanged` (2026-12-23; не в релизе).
 Перед ним [`92e9ad1`](https://github.com/Di-kairos/Rubis/commit/92e9ad1) —
 `fix(library): DSD label cannot overflow on an absurd sample rate` (2026-12-23; MusicLibrary 127/127; не в релизе).
 Перед ним [`ea6e4e0`](https://github.com/Di-kairos/Rubis/commit/ea6e4e0) —
