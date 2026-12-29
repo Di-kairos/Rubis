@@ -31,7 +31,10 @@ struct TransportBar: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 DSText(titleLine, style: .headline)
-                DSText(subtitleLine, style: .caption, color: DS.Color.textSecondary)
+                // A refusal explains itself in a sentence; one line cut it at
+                // "DSD256 plays only as DoP — confi…". The tooltip has it whole.
+                DSText(subtitleLine, style: .caption, color: DS.Color.textSecondary, lines: 2)
+                    .help(subtitleLine)
             }
             .frame(width: 200, alignment: .leading)
 
@@ -86,13 +89,19 @@ struct TransportBar: View {
         .onReceive(tick) { _ in refreshTime() }
         .task(id: env.outputStatus?.deviceName) { await env.refreshDeviceVolume() }
         // Обложка меняется только со сменой альбома — не считать её на тиках.
-        .task(id: env.currentTrack?.albumId) { reloadCover() }
+        .task(id: shownTrack?.albumId) { reloadCover() }
+    }
+
+    /// The track the bar is about: a refused track keeps its cover.
+    private var shownTrack: Track? {
+        if case .failed(let track, _) = env.playbackState { return track }
+        return env.currentTrack
     }
 
     @State private var coverImage: NSImage?
 
     private func reloadCover() {
-        guard let albumId = env.currentTrack?.albumId,
+        guard let albumId = shownTrack?.albumId,
             let album = try? env.albumRepo.album(id: albumId),
             let hash = album.coverHash,
             let url = env.covers.url(hash: hash, size: 256)
@@ -363,6 +372,14 @@ struct TransportBar: View {
     }
 
     private func refreshTime() {
+        // Nothing is loaded after a refusal: the previous track's length
+        // must not stay under the refused one.
+        if case .failed = env.playbackState {
+            progress = 0
+            timeText = "0:00"
+            totalText = "0:00"
+            return
+        }
         Task {
             if let time = await env.player.playbackTime(), time.total > 0 {
                 progress = time.current / time.total

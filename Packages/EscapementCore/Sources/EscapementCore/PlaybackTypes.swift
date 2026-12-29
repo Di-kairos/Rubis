@@ -42,8 +42,10 @@ public enum PlaybackError: Error, Sendable, Equatable, LocalizedError {
             return "Refused: \(device) cannot do \(khz) kHz, and resampling is off"
         case .dopTruncated(let device):
             return "Refused: \(device) did not take a 24-bit format for DoP — set DSD mode to PCM in Settings → Audio"
-        case .dsdNeedsDoP(let dsd, let device):
-            return "DSD\(dsd) plays only as DoP — confirm DoP for \(device) in Settings → Audio"
+        case .dsdNeedsDoP(let dsd, _):
+            // Two short lines in the transport bar: the device name pushed
+            // the hint about Settings out of sight.
+            return "DSD\(dsd) needs DoP — see Settings → Audio"
         }
     }
 }
