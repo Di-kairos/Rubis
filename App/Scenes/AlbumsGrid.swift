@@ -15,7 +15,10 @@ struct AlbumsShowcase: View {
     var source: Source?
     @Environment(AppEnvironment.self) private var env
     @State private var albums: [Album] = []
-    @State private var focused: Int?
+    /// Album chosen by the last click; the shelf does not scroll for it.
+    @State private var clickedId: Int64?
+    /// Counts first results of a source: the shelf then finds the featured cover.
+    @State private var sourceLoads = 0
     @State private var scroll = ScrollTrack()
     @State private var shelfPosition = ScrollPosition()
 
@@ -47,7 +50,7 @@ struct AlbumsShowcase: View {
             }
         }
         .background(DS.Color.bgBase)
-        .keyboardNavigable(count: albums.count, horizontal: true, index: $focused) { index in
+        .keyboardNavigable(count: albums.count, horizontal: true, index: focusIndex) { index in
             env.play(album: albums[index])
         }
         // id: source.id — смена фильтра перезапускает наблюдение.
@@ -55,9 +58,14 @@ struct AlbumsShowcase: View {
             do {
                 // Живое наблюдение: витрина обновляется по мере скана.
                 let stream = LibraryObservation.albums(db: env.db, sourceId: source?.id)
+                var fresh = true
                 for try await list in stream {
                     albums = list
                     ensureFeatured()
+                    // Only the first result: later ones are a scan, and the
+                    // shelf must not jump back while the owner scrolls it.
+                    if fresh { sourceLoads += 1 }
+                    fresh = false
                 }
             } catch {
                 Log.ui.error("album observation failed: \(error, privacy: .public)")
@@ -74,8 +82,8 @@ struct AlbumsShowcase: View {
                 // (DSScrollIndicator) — золотой ползунок с рубиновыми ◆.
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .bottom, spacing: DS.Space.lg) {
-                        ForEach(Array(albums.enumerated()), id: \.element.id) { index, album in
-                            shelfCover(album, index: index, size: cover)
+                        ForEach(albums) { album in
+                            shelfCover(album, size: cover)
                                 .id(album.id)
                         }
                     }
@@ -92,10 +100,18 @@ struct AlbumsShowcase: View {
                 // Фиксированная высота: без неё горизонтальный скроллер
                 // раздувался и отжимал у трек-листа всю высоту (frame=0).
                 .frame(height: cover + DS.Space.lg * 2)
-                .onChange(of: focused) {
-                    guard let focused, albums.indices.contains(focused) else { return }
-                    featured = albums[focused]
-                    proxy.scrollTo(albums[focused].id, anchor: .center)
+                // A clicked cover stays put: scrolling it away would send the
+                // second click of a double click to a neighbour.
+                .onChange(of: featured?.id) {
+                    if featured?.id != clickedId { proxy.scrollTo(featured?.id, anchor: .center) }
+                    clickedId = nil
+                }
+                // Featured was set before the shelf existed (another Albums
+                // view, ⌘L from another section) or did not change at all.
+                .onAppear { proxy.scrollTo(featured?.id, anchor: .center) }
+                .onChange(of: sourceLoads) { proxy.scrollTo(featured?.id, anchor: .center) }
+                .onChange(of: env.revealCurrentTrigger) {
+                    proxy.scrollTo(featured?.id, anchor: .center)
                 }
             }
             if scroll.visible < 1 {
@@ -110,7 +126,7 @@ struct AlbumsShowcase: View {
         }
     }
 
-    private func shelfCover(_ album: Album, index: Int, size: CGFloat) -> some View {
+    private func shelfCover(_ album: Album, size: CGFloat) -> some View {
         let isFeatured = featured?.id == album.id
         return DSCoverImage(image: shelfImage(album), size: size, radius: DS.Radius.small)
             // Непроигрываемое приглушено, featured — золотое кольцо (D-007).
@@ -119,7 +135,10 @@ struct AlbumsShowcase: View {
                 RoundedRectangle(cornerRadius: DS.Radius.small)
                     .strokeBorder(isFeatured ? DS.Color.accent : .clear, lineWidth: 1.5)
             )
-            .onClick(select: { focused = index }) { env.play(album: album) }
+            .onClick(select: { show(album) }) {
+                show(album)
+                env.play(album: album)
+            }
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { env.play(album: album) }
             .help("\(album.title) — \(album.albumArtist ?? "")")
@@ -131,6 +150,22 @@ struct AlbumsShowcase: View {
             let url = env.covers.url(hash: hash, size: 256)
         else { return nil }
         return NSImage(contentsOf: url)
+    }
+
+    /// The keyboard position is the featured album itself, so it cannot go
+    /// stale. A stored index kept the position from the previous source, and
+    /// a click on the cover at that position changed nothing.
+    private var focusIndex: Binding<Int?> {
+        Binding(
+            get: { albums.firstIndex { $0.id == featured?.id } },
+            set: { index in
+                if let index, albums.indices.contains(index) { featured = albums[index] }
+            })
+    }
+
+    private func show(_ album: Album) {
+        if featured?.id != album.id { clickedId = album.id }
+        featured = album
     }
 
     /// Featured всегда указывает на живой альбом: играющий → прежний → первый.
